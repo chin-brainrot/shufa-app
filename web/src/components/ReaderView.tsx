@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { glyphImageUrl, loadWorkGlyphs, pageImageUrl } from '../lib/data';
+import { cacheWorkOffline, useOfflineWorks, type CacheProgress } from '../lib/offline';
+import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { SCRIPT_LABELS, type AppData, type ReaderGlyph } from '../types';
+import { ReportSheet } from './ReportSheet';
 
 interface ReaderViewProps {
   data: AppData;
@@ -21,6 +24,26 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
   const [zoom, setZoom] = useState<number>(1);
   const [showBoxes, setShowBoxes] = useState<boolean>(true);
   const [selectedSeq, setSelectedSeq] = useState<number | null>(initialSeq ?? null);
+  const [showReport, setShowReport] = useState(false);
+  const [cacheProgress, setCacheProgress] = useState<CacheProgress | null>(null);
+  const [toast, setToast] = useState('');
+  const reports = useReports();
+  const offlineWorks = useOfflineWorks();
+
+  const reportedSeqSet = useMemo(() => {
+    const set = new Set<number>();
+    for (const r of reports) {
+      if (r.work === workId) set.add(r.seq);
+    }
+    return set;
+  }, [reports, workId]);
+
+  const isCached = Boolean(work && offlineWorks[work.id]?.version === data.meta.version);
+
+  function showToast(msg: string) {
+    setToast(msg);
+    window.setTimeout(() => setToast(''), 2200);
+  }
 
   const canvasRef = useRef<HTMLDivElement>(null);
 
@@ -97,6 +120,22 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
     }
   }
 
+  async function handleCacheWork() {
+    if (!work || cacheProgress) return;
+    try {
+      const res = await cacheWorkOffline(work, data.meta.version, (p) => setCacheProgress(p));
+      if (res.failed > 0) {
+        showToast(`已離線快取（${res.failed} 張失敗）`);
+      } else {
+        showToast(`已將《${work.aliases[0] ?? work.title}》存到離線快取`);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '快取失敗');
+    } finally {
+      setCacheProgress(null);
+    }
+  }
+
   const baseDisplayWidth = Math.min(pageInfo.w, 680);
   const frameWidth = Math.round(baseDisplayWidth * zoom);
 
@@ -152,6 +191,20 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
             aria-label="下一頁"
           >
             ›
+          </button>
+
+          <button
+            type="button"
+            class={`reader-btn ${isCached ? 'active' : ''}`}
+            disabled={Boolean(cacheProgress)}
+            onClick={handleCacheWork}
+            title={isCached ? '已離線快取此字帖' : '下載此字帖離線使用'}
+          >
+            {cacheProgress
+              ? `${Math.round((cacheProgress.done / Math.max(1, cacheProgress.total)) * 100)}%`
+              : isCached
+                ? '已離線'
+                : '離線'}
           </button>
 
           <button
@@ -215,13 +268,14 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
               {pageGlyphs.map((g) => {
                 const [x, y, w, h] = g.bbox;
                 const isSelected = g.seq === selectedSeq;
+                const isReported = reportedSeqSet.has(g.seq);
                 return (
                   <button
                     key={g.seq}
                     type="button"
                     class={`glyph-bbox ${!showBoxes && !isSelected ? 'no-outline' : ''} ${
                       g.hidden ? 'hidden-glyph' : ''
-                    } ${isSelected ? 'selected' : ''}`}
+                    } ${isReported ? 'reported-glyph' : ''} ${isSelected ? 'selected' : ''}`}
                     style={{
                       left: `${(x / pageInfo.w) * 100}%`,
                       top: `${(y / pageInfo.h) * 100}%`,
@@ -259,6 +313,11 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                   原拓殘缺、模糊或受遮蔽（不列入單字搜尋）
                 </div>
               )}
+              {reportedSeqSet.has(selectedGlyph.seq) && (
+                <div class="inspector-note">
+                  你已回報此字（本機搜尋已隱藏）
+                </div>
+              )}
               <div class="inspector-actions">
                 <button
                   type="button"
@@ -266,6 +325,13 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                   onClick={() => navigate({ name: 'char', char: selectedGlyph.char })}
                 >
                   查此字
+                </button>
+                <button
+                  type="button"
+                  class="btn-outline"
+                  onClick={() => setShowReport(true)}
+                >
+                  {reportedSeqSet.has(selectedGlyph.seq) ? '已報錯' : '⚑ 報錯'}
                 </button>
                 <button
                   type="button"
@@ -291,8 +357,8 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                 key={g.seq}
                 type="button"
                 class={`reader-strip-char ${g.hidden ? 'hidden-glyph' : ''} ${
-                  g.seq === selectedSeq ? 'selected' : ''
-                }`}
+                  reportedSeqSet.has(g.seq) ? 'reported-glyph' : ''
+                } ${g.seq === selectedSeq ? 'selected' : ''}`}
                 onClick={() => setSelectedSeq(g.seq)}
               >
                 {g.char}
@@ -301,6 +367,23 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
           </div>
         </div>
       )}
+      {showReport && selectedGlyph && (
+        <ReportSheet
+          char={selectedGlyph.char}
+          workId={work.id}
+          workTitle={work.aliases[0] ?? work.title}
+          seq={selectedGlyph.seq}
+          page={selectedGlyph.page}
+          script={selectedGlyph.script}
+          alreadyReported={reportedSeqSet.has(selectedGlyph.seq)}
+          onCancel={() => setShowReport(false)}
+          onDone={(action) => {
+            setShowReport(false);
+            showToast(action === 'reported' ? '已報錯並於本機隱藏' : '已取消報錯');
+          }}
+        />
+      )}
+      {toast && <div class="toast">{toast}</div>}
     </div>
   );
 }

@@ -8,5 +8,45 @@
     "holder": "National Diet Library of Japan",
     "retrieved": "2026-12-27",
     "pdf_pages_used": "6L,7-29,30R"
+  },
+  {
+    "work": "yanqinli",
+    "edition": "初拓顏勤禮碑（上下冊 SSID-12999612 / 12999613）",
+    "url": "https://commons.wikimedia.org/wiki/File:SSID-12999612_%E5%88%9D%E6%8B%93%E9%A1%8F%E5%8B%A4%E7%A6%AE%E7%A2%91_%E4%B8%8A.pdf",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/SSID-12999612_%E5%88%9D%E6%8B%93%E9%A1%8F%E5%8B%A4%E7%A6%AE%E7%A2%91_%E4%B8%8A.pdf?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "holder": "Wikimedia Commons",
+    "retrieved": "2026-12-27",
+    "pdf_pages_used": "vol1 p3-66, vol2 p3-49"
+  },
+  {
+    "work": "duobaota",
+    "edition": "明拓本（故宮博物院藏）",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%9A%E5%AE%9D%E5%A1%94%E7%A2%91.%E5%94%90.%E9%A2%9C%E7%9C%9F%E5%8D%BF.%E4%B9%A6.%E6%98%8E%E6%8B%93%E6%9C%AC.%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F.pdf",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/%E5%A4%9A%E5%AE%9D%E5%A1%94%E7%A2%91.%E5%94%90.%E9%A2%9C%E7%9C%9F%E5%8D%BF.%E4%B9%A6.%E6%98%8E%E6%8B%93%E6%9C%AC.%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F.pdf?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "holder": "The Palace Museum (Beijing)",
+    "retrieved": "2026-12-27",
+    "pdf_pages_used": "p3-35 (right-to-left halves)"
+  },
+  {
+    "work": "xuanmita",
+    "edition": "日本國立國會圖書館藏拓本（NDL852279）",
+    "url": "https://commons.wikimedia.org/wiki/File:NDL852279_%E7%8E%84%E7%A7%98%E5%A1%94%E7%A2%91.pdf",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/NDL852279_%E7%8E%84%E7%A7%98%E5%A1%94%E7%A2%91.pdf?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "holder": "National Diet Library of Japan",
+    "retrieved": "2026-12-27",
+    "pdf_pages_used": "p3-39"
+  },
+  {
+    "work": "yanta-shengjiaoxu",
+    "edition": "日本國立國會圖書館藏拓本（NDL1139205）",
+    "url": "https://commons.wikimedia.org/wiki/File:NDL1139205_%E9%9B%81%E5%A1%94%E8%81%96%E6%95%99%E5%BA%8F.pdf",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/NDL1139205_%E9%9B%81%E5%A1%94%E8%81%96%E6%95%99%E5%BA%8F.pdf?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "holder": "National Diet Library of Japan",
+    "retrieved": "2026-12-27",
+    "pdf_pages_used": "p3-65"
   }
 ]

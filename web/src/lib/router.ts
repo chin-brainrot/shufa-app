@@ -2,7 +2,10 @@ export type Route =
   | { name: 'home' }
   | { name: 'works'; query?: string }
   | { name: 'char'; char: string }
-  | { name: 'work'; workId: string; page: number; seq?: number };
+  | { name: 'work'; workId: string; page: number; seq?: number }
+  | { name: 'mine'; tab?: 'favorites' | 'practice' | 'offline' | 'reports' }
+  | { name: 'collect'; query?: string }
+  | { name: 'practice'; workId: string; seq: number; src: 'favorites' | 'practice' | 'work'; compare?: boolean };
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '');
@@ -14,6 +17,30 @@ export function parseHash(hash: string): Route {
 
   if (segments[0] === 'works') {
     return { name: 'works', query: params.get('q') ?? undefined };
+  }
+
+  if (segments[0] === 'mine') {
+    const t = params.get('tab');
+    const tab = t === 'practice' || t === 'offline' || t === 'reports' ? t : 'favorites';
+    return { name: 'mine', tab };
+  }
+
+  if (segments[0] === 'collect') {
+    return { name: 'collect', query: params.get('q') ?? undefined };
+  }
+
+  if (segments[0] === 'practice' && segments[1] && segments[2]) {
+    const seq = Number.parseInt(segments[2], 10);
+    const src = params.get('src');
+    if (Number.isFinite(seq) && seq >= 1) {
+      return {
+        name: 'practice',
+        workId: decodeURIComponent(segments[1]),
+        seq,
+        src: src === 'favorites' || src === 'practice' ? src : 'work',
+        compare: params.get('compare') === '1',
+      };
+    }
   }
 
   if (segments[0] === 'char' && segments[1]) {
@@ -44,6 +71,14 @@ export function buildHash(route: Route): string {
       return '#/';
     case 'works':
       return route.query ? `#/works?q=${encodeURIComponent(route.query)}` : '#/works';
+    case 'mine':
+      return route.tab && route.tab !== 'favorites' ? `#/mine?tab=${route.tab}` : '#/mine';
+    case 'collect':
+      return route.query ? `#/collect?q=${encodeURIComponent(route.query)}` : '#/collect';
+    case 'practice':
+      return `#/practice/${encodeURIComponent(route.workId)}/${route.seq}?src=${route.src}${
+        route.compare ? '&compare=1' : ''
+      }`;
     case 'char':
       return `#/char/${encodeURIComponent(route.char)}`;
     case 'work': {

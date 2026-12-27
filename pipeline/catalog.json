@@ -1,70 +1,252 @@
 [
   {
-    "id": "jiuchenggong", "title": "九成宮醴泉銘", "aliases": ["九成宮"],
-    "author": "ouyang-xun", "year": 632, "form": "碑", "scripts": ["kai"],
+    "id": "jiuchenggong",
+    "title": "九成宮醴泉銘",
+    "aliases": [
+      "九成宮"
+    ],
+    "author": "ouyang-xun",
+    "year": 632,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
     "edition": "海內第一唐拓本（日本國立國會圖書館藏 NDL1145008）",
-    "approxChars": 1100, "difficulty": 1, "phase": 1, "status": "done",
-    "sourceHints": ["Wikimedia Commons"], "notes": "流程試點；1,057 字已匯出（隱藏 51 個白斑剝蝕字）"
+    "approxChars": 1100,
+    "difficulty": 1,
+    "phase": 1,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": "流程試點；1,057 字已匯出（隱藏 51 個白斑剝蝕字）"
   },
   {
-    "id": "yanqinli", "title": "顏勤禮碑", "aliases": ["勤禮碑"],
-    "author": "yan-zhenqing", "year": 779, "form": "碑", "scripts": ["kai"],
-    "approxChars": 1600, "difficulty": 1, "phase": 3, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": ""
+    "id": "yanqinli",
+    "title": "顏勤禮碑",
+    "aliases": [
+      "勤禮碑"
+    ],
+    "author": "yan-zhenqing",
+    "year": 779,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "approxChars": 1600,
+    "difficulty": 1,
+    "phase": 3,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": "初拓顏勤禮碑上下冊；1,617 字已匯出（隱藏 9 個剝蝕／低墨量字）"
   },
   {
-    "id": "duobaota", "title": "多寶塔碑", "aliases": ["多寶塔感應碑", "多寶塔"],
-    "author": "yan-zhenqing", "year": 752, "form": "碑", "scripts": ["kai"],
-    "approxChars": 2000, "difficulty": 1, "phase": 3, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": ""
+    "id": "duobaota",
+    "title": "多寶塔碑",
+    "aliases": [
+      "多寶塔感應碑",
+      "多寶塔"
+    ],
+    "author": "yan-zhenqing",
+    "year": 752,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "approxChars": 2000,
+    "difficulty": 1,
+    "phase": 3,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": "明拓本故宮博物院藏；2,011 字已匯出（逐欄 4×8 切字，隱藏 14 個低墨量／合刻其一至七字）"
   },
   {
-    "id": "xuanmita", "title": "玄祕塔碑", "aliases": ["玄秘塔碑", "玄祕塔", "玄秘塔"],
-    "author": "liu-gongquan", "year": 841, "form": "碑", "scripts": ["kai"],
-    "approxChars": 1300, "difficulty": 1, "phase": 3, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": ""
+    "id": "xuanmita",
+    "title": "玄祕塔碑",
+    "aliases": [
+      "玄秘塔碑",
+      "玄祕塔",
+      "玄秘塔"
+    ],
+    "author": "liu-gongquan",
+    "year": 841,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "approxChars": 1300,
+    "difficulty": 1,
+    "phase": 3,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": "NDL852279 拓本；1,216 字已匯出（逐欄 6×6 切字，隱藏 22 個細碎／低墨量字）"
   },
   {
-    "id": "yanta-shengjiaoxu", "title": "雁塔聖教序", "aliases": ["雁塔聖教", "慈恩寺聖教序"],
-    "author": "chu-suiliang", "year": 653, "form": "碑", "scripts": ["kai"],
-    "approxChars": 1400, "difficulty": 2, "phase": 3, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": "序、記兩石，字較瘦，行氣帶行意"
+    "id": "yanta-shengjiaoxu",
+    "title": "雁塔聖教序",
+    "aliases": [
+      "雁塔聖教",
+      "慈恩寺聖教序"
+    ],
+    "author": "chu-suiliang",
+    "year": 653,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "approxChars": 1400,
+    "difficulty": 2,
+    "phase": 3,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": "NDL1139205 序＋記；1,412 字已匯出（印刷格框 3×4 裁切，隱藏 10 個空白格）"
   },
   {
-    "id": "zhiyong-qianziwen", "title": "真草千字文", "aliases": ["千字文", "智永千字文"],
-    "author": "zhiyong", "year": null, "form": "墨跡", "scripts": ["kai", "cao"],
-    "approxChars": 2000, "difficulty": 2, "phase": 4, "status": "todo",
-    "sourceHints": ["Wikimedia Commons（小川本或關中本）"], "notes": "楷草逐行交替，按行標記書體"
+    "id": "zhiyong-qianziwen",
+    "title": "真草千字文",
+    "aliases": [
+      "千字文",
+      "智永千字文"
+    ],
+    "author": "zhiyong",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "kai",
+      "cao"
+    ],
+    "approxChars": 2000,
+    "difficulty": 2,
+    "phase": 4,
+    "status": "todo",
+    "sourceHints": [
+      "Wikimedia Commons（小川本或關中本）"
+    ],
+    "notes": "楷草逐行交替，按行標記書體"
   },
   {
-    "id": "lantingxu", "title": "蘭亭序", "aliases": ["蘭亭集序", "神龍本蘭亭", "馮承素摹本"],
-    "author": "wang-xizhi", "year": 353, "form": "墨跡", "scripts": ["xing"],
+    "id": "lantingxu",
+    "title": "蘭亭序",
+    "aliases": [
+      "蘭亭集序",
+      "神龍本蘭亭",
+      "馮承素摹本"
+    ],
+    "author": "wang-xizhi",
+    "year": 353,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
     "edition": "唐馮承素摹本（神龍本）",
-    "approxChars": 324, "difficulty": 2, "phase": 4, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": ""
+    "approxChars": 324,
+    "difficulty": 2,
+    "phase": 4,
+    "status": "todo",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": ""
   },
   {
-    "id": "hanshitie", "title": "黃州寒食帖", "aliases": ["寒食帖", "黃州寒食詩帖"],
-    "author": "su-shi", "year": 1082, "form": "墨跡", "scripts": ["xing"],
-    "approxChars": 129, "difficulty": 2, "phase": 4, "status": "todo",
-    "sourceHints": ["台北故宮 Open Data", "Wikimedia Commons"], "notes": "只取蘇軾本文，不含黃庭堅跋"
+    "id": "hanshitie",
+    "title": "黃州寒食帖",
+    "aliases": [
+      "寒食帖",
+      "黃州寒食詩帖"
+    ],
+    "author": "su-shi",
+    "year": 1082,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "approxChars": 129,
+    "difficulty": 2,
+    "phase": 4,
+    "status": "todo",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "只取蘇軾本文，不含黃庭堅跋"
   },
   {
-    "id": "shusutie", "title": "蜀素帖", "aliases": ["擬古詩帖"],
-    "author": "mi-fu", "year": 1088, "form": "墨跡", "scripts": ["xing"],
-    "approxChars": 550, "difficulty": 2, "phase": 4, "status": "todo",
-    "sourceHints": ["台北故宮 Open Data", "Wikimedia Commons"], "notes": "絹本有烏絲欄"
+    "id": "shusutie",
+    "title": "蜀素帖",
+    "aliases": [
+      "擬古詩帖"
+    ],
+    "author": "mi-fu",
+    "year": 1088,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "approxChars": 550,
+    "difficulty": 2,
+    "phase": 4,
+    "status": "todo",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "絹本有烏絲欄"
   },
   {
-    "id": "jiwang-shengjiaoxu", "title": "集王聖教序", "aliases": ["懷仁集王羲之書聖教序", "大唐三藏聖教序", "集王聖教"],
-    "author": "wang-xizhi", "compiler": "huairen", "year": 672, "form": "碑", "scripts": ["xing"],
-    "approxChars": 1900, "difficulty": 3, "phase": 5, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": "懷仁集王羲之字；搜尋「懷仁」也要找到"
+    "id": "jiwang-shengjiaoxu",
+    "title": "集王聖教序",
+    "aliases": [
+      "懷仁集王羲之書聖教序",
+      "大唐三藏聖教序",
+      "集王聖教"
+    ],
+    "author": "wang-xizhi",
+    "compiler": "huairen",
+    "year": 672,
+    "form": "碑",
+    "scripts": [
+      "xing"
+    ],
+    "approxChars": 1900,
+    "difficulty": 3,
+    "phase": 5,
+    "status": "todo",
+    "sourceHints": [
+      "Wikimedia Commons"
+    ],
+    "notes": "懷仁集王羲之字；搜尋「懷仁」也要找到"
   },
   {
-    "id": "jizhiwengao", "title": "祭姪文稿", "aliases": ["祭姪稿", "祭侄文稿", "祭姪季明文稿"],
-    "author": "yan-zhenqing", "year": 758, "form": "墨跡", "scripts": ["xing"],
-    "approxChars": 230, "difficulty": 3, "phase": 5, "status": "todo",
-    "sourceHints": ["台北故宮 Open Data", "Wikimedia Commons"], "notes": "大量塗改；被塗去的字不收錄"
+    "id": "jizhiwengao",
+    "title": "祭姪文稿",
+    "aliases": [
+      "祭姪稿",
+      "祭侄文稿",
+      "祭姪季明文稿"
+    ],
+    "author": "yan-zhenqing",
+    "year": 758,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "approxChars": 230,
+    "difficulty": 3,
+    "phase": 5,
+    "status": "todo",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "大量塗改；被塗去的字不收錄"
   }
 ]

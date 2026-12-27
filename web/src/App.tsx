@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadAppData } from './lib/data';
+import { useOnlineStatus } from './lib/offline';
 import { navigate, parseHash, type Route } from './lib/router';
 import type { AppData } from './types';
 import { CharSearchView } from './components/CharSearchView';
 import { WorksView } from './components/WorksView';
 import { ReaderView } from './components/ReaderView';
+import { PracticeView } from './components/PracticeView';
+import { MineView } from './components/MineView';
+import { CollectView } from './components/CollectView';
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [data, setData] = useState<AppData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const online = useOnlineStatus();
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash(window.location.hash));
@@ -25,6 +30,8 @@ export function App() {
 
   const isCharTab = route.name === 'home' || route.name === 'char';
   const isWorksTab = route.name === 'works' || route.name === 'work';
+  const isMineTab = route.name === 'mine' || route.name === 'practice';
+  const isCollectTab = route.name === 'collect';
 
   return (
     <div class="app-shell">
@@ -50,9 +57,28 @@ export function App() {
             >
               字帖
             </button>
+            <button
+              type="button"
+              class={`nav-tab ${isCollectTab ? 'active' : ''}`}
+              onClick={() => navigate({ name: 'collect' })}
+            >
+              集字
+            </button>
+            <button
+              type="button"
+              class={`nav-tab ${isMineTab ? 'active' : ''}`}
+              onClick={() => navigate({ name: 'mine' })}
+            >
+              練字
+            </button>
           </nav>
         </div>
       </header>
+      {!online && (
+        <div class="offline-banner" role="status">
+          目前離線中，僅顯示已快取的字帖與單字
+        </div>
+      )}
 
       {error ? (
         <main class="main">
@@ -67,6 +93,14 @@ export function App() {
             <p>載入字帖資料中…</p>
           </div>
         </main>
+      ) : route.name === 'practice' ? (
+        <PracticeView
+          data={data}
+          workId={route.workId}
+          seq={route.seq}
+          src={route.src}
+          initialCompare={route.compare}
+        />
       ) : route.name === 'work' ? (
         <ReaderView
           data={data}
@@ -79,6 +113,10 @@ export function App() {
           <main class="main">
             {route.name === 'works' ? (
               <WorksView data={data} initialQuery={route.query} />
+            ) : route.name === 'mine' ? (
+              <MineView data={data} tab={route.tab ?? 'favorites'} />
+            ) : route.name === 'collect' ? (
+              <CollectView data={data} initialQuery={route.query} />
             ) : (
               <CharSearchView
                 data={data}

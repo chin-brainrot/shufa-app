@@ -1,3 +1,4 @@
+import { getReportedKeySet } from './reports';
 import {
   SCRIPT_LABELS,
   SCRIPT_ORDER,
@@ -117,12 +118,14 @@ export async function searchChar(
   const files = await Promise.all(variants.map((v) => loadCharFile(v)));
 
   const seen = new Set<string>();
+  const reported = getReportedKeySet();
   const byScript = new Map<ScriptCode, Array<CharFile['glyphs'][number] & { char: string }>>();
 
   files.forEach((file) => {
     if (!file) return;
     for (const g of file.glyphs) {
       if (seen.has(g.id)) continue;
+      if (reported.has(`${g.work}:${g.seq}`)) continue;
       seen.add(g.id);
       const list = byScript.get(g.script) ?? [];
       list.push({ ...g, char: file.char });

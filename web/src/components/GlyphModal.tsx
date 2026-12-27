@@ -1,9 +1,13 @@
 import { useState } from 'preact/hooks';
 import { glyphImageUrl } from '../lib/data';
+import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
+import { toggleInList, useList } from '../lib/storage';
 import { SCRIPT_LABELS, type Author, type ScriptCode, type Work } from '../types';
+import { GridOverlay, type GridMode } from './GridOverlay';
+import { ReportSheet } from './ReportSheet';
 
-export type GridMode = 'none' | 'mi' | 'jiu';
+export type { GridMode };
 
 interface GlyphModalProps {
   char: string;
@@ -14,6 +18,7 @@ interface GlyphModalProps {
   page: number;
   seq: number;
   hidden?: boolean;
+  practiceSrc?: 'favorites' | 'practice' | 'work';
   onClose: () => void;
 }
 
@@ -26,9 +31,18 @@ export function GlyphModal({
   page,
   seq,
   hidden,
+  practiceSrc = 'work',
   onClose,
 }: GlyphModalProps) {
+  const favorites = useList('favorites');
+  const plan = useList('practice');
+  const reports = useReports();
+  const inFav = favorites.some((x) => x.work === work.id && x.seq === seq);
+  const inPlan = plan.some((x) => x.work === work.id && x.seq === seq);
+  const reported = reports.some((x) => x.work === work.id && x.seq === seq);
+  const saved = { char, work: work.id, seq, page, script };
   const [grid, setGrid] = useState<GridMode>('mi');
+  const [showReport, setShowReport] = useState(false);
 
   return (
     <div
@@ -57,29 +71,10 @@ export function GlyphModal({
         </div>
 
         <div class="modal-stage">
-          <img src={glyphImageUrl(work.id, seq)} alt={`${work.title} ${char}`} />
-          {grid !== 'none' && (
-            <div class="grid-overlay" aria-hidden="true">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                {grid === 'mi' && (
-                  <>
-                    <line x1="50" y1="0" x2="50" y2="100" stroke="rgba(179,58,43,0.45)" stroke-width="0.6" stroke-dasharray="2 2" />
-                    <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(179,58,43,0.45)" stroke-width="0.6" stroke-dasharray="2 2" />
-                    <line x1="0" y1="0" x2="100" y2="100" stroke="rgba(179,58,43,0.35)" stroke-width="0.5" stroke-dasharray="2 2" />
-                    <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(179,58,43,0.35)" stroke-width="0.5" stroke-dasharray="2 2" />
-                  </>
-                )}
-                {grid === 'jiu' && (
-                  <>
-                    <line x1="33.33" y1="0" x2="33.33" y2="100" stroke="rgba(179,58,43,0.45)" stroke-width="0.6" stroke-dasharray="2 2" />
-                    <line x1="66.66" y1="0" x2="66.66" y2="100" stroke="rgba(179,58,43,0.45)" stroke-width="0.6" stroke-dasharray="2 2" />
-                    <line x1="0" y1="33.33" x2="100" y2="33.33" stroke="rgba(179,58,43,0.45)" stroke-width="0.6" stroke-dasharray="2 2" />
-                    <line x1="0" y1="66.66" x2="100" y2="66.66" stroke="rgba(179,58,43,0.45)" stroke-width="0.6" stroke-dasharray="2 2" />
-                  </>
-                )}
-              </svg>
-            </div>
-          )}
+          <div class="modal-stage-inner">
+            <img src={glyphImageUrl(work.id, seq)} alt={`${work.title} ${char}`} />
+            <GridOverlay mode={grid} />
+          </div>
         </div>
 
         <div class="modal-body">
@@ -111,6 +106,59 @@ export function GlyphModal({
                 自動檢查標記：原拓殘缺、模糊或受遮蔽（不列入單字搜尋）
               </div>
             )}
+            {reported && (
+              <div style={{ color: 'var(--seal)' }}>
+                你已回報此字，已在本機隱藏（可至「練字 → 報錯」匯出或取消）
+              </div>
+            )}
+          </div>
+
+          <div class="modal-actions modal-actions-save">
+            <button
+              type="button"
+              class={`chip ${inFav ? 'active' : ''}`}
+              onClick={() => toggleInList('favorites', saved)}
+            >
+              {inFav ? '♥ 已收藏' : '♡ 收藏'}
+            </button>
+            <button
+              type="button"
+              class={`chip ${inPlan ? 'active' : ''}`}
+              onClick={() => toggleInList('practice', saved)}
+            >
+              {inPlan ? '✓ 練字清單' : '＋ 練字清單'}
+            </button>
+            {!hidden && (
+              <button
+                type="button"
+                class="chip"
+                onClick={() => {
+                  onClose();
+                  navigate({ name: 'practice', workId: work.id, seq, src: practiceSrc });
+                }}
+              >
+                ✎ 臨帖
+              </button>
+            )}
+            {!hidden && (
+              <button
+                type="button"
+                class="chip"
+                onClick={() => {
+                  onClose();
+                  navigate({ name: 'practice', workId: work.id, seq, src: practiceSrc, compare: true });
+                }}
+              >
+                對比
+              </button>
+            )}
+            <button
+              type="button"
+              class={`chip ${reported ? 'active' : ''}`}
+              onClick={() => setShowReport(true)}
+            >
+              {reported ? '⚑ 已報錯' : '⚑ 報錯'}
+            </button>
           </div>
 
           <div class="modal-actions">
@@ -137,6 +185,19 @@ export function GlyphModal({
           </div>
         </div>
       </div>
+      {showReport && (
+        <ReportSheet
+          char={char}
+          workId={work.id}
+          workTitle={work.aliases[0] ?? work.title}
+          seq={seq}
+          page={page}
+          script={script}
+          alreadyReported={reported}
+          onCancel={() => setShowReport(false)}
+          onDone={() => setShowReport(false)}
+        />
+      )}
     </div>
   );
 }

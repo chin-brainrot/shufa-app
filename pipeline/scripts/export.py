@@ -6,8 +6,153 @@ import shutil
 from datetime import date
 from pathlib import Path
 
+import cv2
+import numpy as np
 import opencc
 from PIL import Image
+
+
+def tighten_glyph_bbox(
+    page_im: Image.Image,
+    bbox: list[int],
+    form: str,
+    pad_ratio: float = 0.10,
+) -> list[int]:
+    """Recenter and tighten a glyph bbox around its actual strokes with symmetric padding.
+
+    Eliminates lopsided empty margins, white paper border strips on rubbings,
+    and stray edge fragments from neighboring characters without clipping strokes.
+    """
+    pw, ph = page_im.size
+    x, y, w, h = bbox
+    x = max(0, min(x, pw - 1))
+    y = max(0, min(y, ph - 1))
+    w = max(1, min(w, pw - x))
+    h = max(1, min(h, ph - y))
+    if w < 16 or h < 16:
+        return [x, y, w, h]
+
+    crop_rgb = np.array(page_im.crop((x, y, x + w, y + h)))
+    gray = cv2.cvtColor(crop_rgb, cv2.COLOR_RGB2GRAY)
+
+    # Auto-detect polarity from image pixels (some printed stele books like 雁塔聖教序 are black-on-white)
+    is_rubbing = float(np.median(gray)) < 128.0
+    if is_rubbing:
+        # Mask out bright paper-margin strips touching outer edges (e.g., white border on rubbing mount)
+        mask_valid = np.ones((h, w), dtype=np.uint8)
+        row_mean = gray.mean(axis=1)
+        col_mean = gray.mean(axis=0)
+        max_trim_y = int(h * 0.22)
+        max_trim_x = int(w * 0.22)
+        top_t = 0
+        while top_t < max_trim_y and row_mean[top_t] > 145:
+            top_t += 1
+        bot_t = h - 1
+        while bot_t > h - 1 - max_trim_y and row_mean[bot_t] > 145:
+            bot_t -= 1
+        left_t = 0
+        while left_t < max_trim_x and col_mean[left_t] > 145:
+            left_t += 1
+        right_t = w - 1
+        while right_t > w - 1 - max_trim_x and col_mean[right_t] > 145:
+            right_t -= 1
+        if top_t > 0:
+            mask_valid[:top_t, :] = 0
+        if bot_t < h - 1:
+            mask_valid[bot_t + 1 :, :] = 0
+        if left_t > 0:
+            mask_valid[:, :left_t] = 0
+        if right_t < w - 1:
+            mask_valid[:, right_t + 1 :] = 0
+
+        valid_pixels = gray[mask_valid > 0]
+        if valid_pixels.size < 64:
+            return [x, y, w, h]
+        otsu_thr, _ = cv2.threshold(valid_pixels, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        bg_med = float(np.median(valid_pixels))
+        thr = max(min(otsu_thr, bg_med + 55), bg_med + 25, 95.0)
+        fg = ((gray >= thr) & (mask_valid > 0)).astype(np.uint8)
+    else:
+        # Ink scroll (dark ink on light paper/silk); exclude red seals
+        r = crop_rgb[:, :, 0].astype(np.int16)
+        g = crop_rgb[:, :, 1].astype(np.int16)
+        b = crop_rgb[:, :, 2].astype(np.int16)
+        is_red_seal = (r - g > 32) & (r - b > 32) & (r > 105)
+        bg_med = float(np.percentile(gray[~is_red_seal], 75)) if np.any(~is_red_seal) else float(np.median(gray))
+        thr = min(bg_med - 28.0, 175.0)
+        fg = ((gray <= thr) & (~is_red_seal)).astype(np.uint8)
+
+    # Remove tiny 1-2px noise specks
+    fg_clean = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(fg_clean, connectivity=8)
+    if num_labels <= 1:
+        return [x, y, w, h]
+
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    max_area = int(areas.max())
+    min_speck = max(10, int(w * h * 0.0012))
+
+    kept = []
+    for idx in range(1, num_labels):
+        area = int(stats[idx, cv2.CC_STAT_AREA])
+        if area < min_speck:
+            continue
+        cx, cy = centroids[idx]
+        lx = int(stats[idx, cv2.CC_STAT_LEFT])
+        ly = int(stats[idx, cv2.CC_STAT_TOP])
+        lw = int(stats[idx, cv2.CC_STAT_WIDTH])
+        lh = int(stats[idx, cv2.CC_STAT_HEIGHT])
+
+        # Drop thin border-hugging neighbor fragments or frame lines
+        touches_top = ly <= 2 and (ly + lh) < h * 0.18
+        touches_bot = (ly + lh) >= h - 2 and ly > h * 0.82
+        touches_left = lx <= 2 and (lx + lw) < w * 0.14
+        touches_right = (lx + lw) >= w - 2 and lx > w * 0.86
+        if (touches_top or touches_bot or touches_left or touches_right) and area < max_area * 0.25:
+            continue
+        # Drop very thin vertical grid lines (e.g. 烏絲欄) on outer left/right 12%
+        if not is_rubbing and lw <= max(4, int(w * 0.04)) and lh > h * 0.55 and (cx < w * 0.12 or cx > w * 0.88):
+            continue
+        kept.append((lx, ly, lx + lw, ly + lh, area))
+
+    if not kept:
+        return [x, y, w, h]
+
+    fx0 = min(k[0] for k in kept)
+    fy0 = min(k[1] for k in kept)
+    fx1 = max(k[2] for k in kept)
+    fy1 = max(k[3] for k in kept)
+    fw = fx1 - fx0
+    fh = fy1 - fy0
+
+    # Sanity check: don't collapse to a tiny speck
+    if fw < w * 0.12 and fh < h * 0.12:
+        return [x, y, w, h]
+
+    # Symmetric padding proportional to the character's larger dimension
+    pad = max(int(round(max(fw, fh) * pad_ratio)), 6)
+    nx0 = max(0, x + fx0 - pad)
+    ny0 = max(0, y + fy0 - pad)
+    nx1 = min(pw, x + fx1 + pad)
+    ny1 = min(ph, y + fy1 + pad)
+
+    # Stay within original box (excluding stripped bright paper borders) + tiny 2% allowance
+    inner_x0 = x + (left_t if is_rubbing else 0)
+    inner_y0 = y + (top_t if is_rubbing else 0)
+    inner_x1 = x + (right_t + 1 if is_rubbing else w)
+    inner_y1 = y + (bot_t + 1 if is_rubbing else h)
+
+    allow_x = max(2, int(w * 0.02))
+    allow_y = max(2, int(h * 0.02))
+    nx0 = max(max(0, inner_x0 - (0 if is_rubbing and left_t > 0 else allow_x)), nx0)
+    ny0 = max(max(0, inner_y0 - (0 if is_rubbing and top_t > 0 else allow_y)), ny0)
+    nx1 = min(min(pw, inner_x1 + (0 if is_rubbing and right_t < w - 1 else allow_x)), nx1)
+    ny1 = min(min(ph, inner_y1 + (0 if is_rubbing and bot_t < h - 1 else allow_y)), ny1)
+
+    nw, nh = nx1 - nx0, ny1 - ny0
+    if nw < 16 or nh < 16:
+        return [x, y, w, h]
+    return [int(nx0), int(ny0), int(nw), int(nh)]
 
 
 # Extra stele / calligraphic variant equivalence groups not always merged by T<->S
@@ -153,7 +298,6 @@ EXTRA_VARIANT_GROUPS = [
     ["潛", "潜"],
     ["湧", "涌"],
     ["窮", "穷"],
-    ["窮", "穷"],
     ["飾", "饰"],
     ["飲", "饮"],
     ["餘", "余"],
@@ -217,10 +361,20 @@ def export_work(
     work_entry: dict,
     pipeline_dir: Path,
     out_dir: Path,
-    page_max_edge: int = 2000,
-    glyph_max_edge: int = 320,
+    page_max_edge: int | None = None,
+    glyph_max_edge: int | None = None,
+    tighten: bool = True,
 ) -> tuple[dict, dict[str, list[dict]], dict | None]:
     work_id = work_entry["id"]
+    form = work_entry.get("form", "碑")
+    is_rubbing = form in ("碑", "帖")
+
+    if page_max_edge is None:
+        page_max_edge = 1600 if is_rubbing else 1800
+    if glyph_max_edge is None:
+        glyph_max_edge = 240 if is_rubbing else 256
+    webp_quality = 74 if is_rubbing else 78
+
     raw_pages_dir = pipeline_dir / "raw" / work_id / "pages"
     work_dir = pipeline_dir / "work" / work_id
     aligned = json.loads((work_dir / "aligned.json").read_text(encoding="utf-8"))
@@ -259,7 +413,9 @@ def export_work(
         else:
             nw, nh = ow, oh
             pim = im
-        pim.save(pages_out_dir / f"p{pno:03d}.webp", format="WEBP", quality=82, method=4)
+        if is_rubbing:
+            pim = pim.convert("L")
+        pim.save(pages_out_dir / f"p{pno:03d}.webp", format="WEBP", quality=webp_quality, method=6)
         page_meta.append({"n": pno, "w": nw, "h": nh})
 
     work_glyphs = []
@@ -269,11 +425,15 @@ def export_work(
     for g in aligned["glyphs"]:
         seq = g["seq"]
         pno = g["page"]
-        x, y, w, h = g["bbox"]
+        raw_bbox = g["bbox"]
+        if tighten:
+            x, y, w, h = tighten_glyph_bbox(page_cache[pno], raw_bbox, form)
+        else:
+            x, y, w, h = raw_bbox
         scale = page_scales[pno]
         is_hidden = seq in hidden_set
 
-        # Export single-glyph crop WebP (max 320px long edge)
+        # Export single-glyph crop WebP (never upscale)
         crop = page_cache[pno].crop((x, y, x + w, y + h))
         cw, ch = crop.size
         if max(cw, ch) > glyph_max_edge:
@@ -282,7 +442,9 @@ def export_work(
                 (int(round(cw * gscale)), int(round(ch * gscale))),
                 Image.Resampling.LANCZOS,
             )
-        crop.save(glyphs_out_dir / f"{seq:04d}.webp", format="WEBP", quality=82, method=4)
+        if is_rubbing:
+            crop = crop.convert("L")
+        crop.save(glyphs_out_dir / f"{seq:04d}.webp", format="WEBP", quality=webp_quality, method=6)
 
         entry: dict = {
             "seq": seq,
@@ -360,6 +522,11 @@ def main() -> None:
         action="append",
         help="Work ID(s) to export; defaults to all works that have review.json",
     )
+    parser.add_argument(
+        "--no-tighten",
+        action="store_true",
+        help="Disable automatic stroke-centered bbox tightening",
+    )
     args = parser.parse_args()
 
     catalog = json.loads((args.pipeline_dir / "catalog.json").read_text(encoding="utf-8"))
@@ -381,7 +548,12 @@ def main() -> None:
         review_path = args.pipeline_dir / "work" / wid / "review.json"
         if not review_path.exists():
             continue
-        ws, ci, src_obj = export_work(entry, args.pipeline_dir, out_dir)
+        ws, ci, src_obj = export_work(
+            entry,
+            args.pipeline_dir,
+            out_dir,
+            tighten=not args.no_tighten,
+        )
         works_summary.append(ws)
         for ch, items in ci.items():
             merged_chars.setdefault(ch, []).extend(items)

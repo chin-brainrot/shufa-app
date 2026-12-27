@@ -8,5 +8,6 @@
   { "id": "huairen",       "name": "懷仁",   "dynasty": "唐",   "aliases": ["釋懷仁"] },
   { "id": "su-shi",        "name": "蘇軾",   "dynasty": "北宋", "aliases": ["蘇東坡", "東坡", "子瞻"] },
   { "id": "mi-fu",         "name": "米芾",   "dynasty": "北宋", "aliases": ["米南宮", "米元章", "米襄陽", "米顛"] },
+  { "id": "huang-tingjian","name": "黃庭堅", "dynasty": "北宋", "aliases": ["黃魯直", "黃山谷", "山谷道人", "涪翁", "黃太史"] },
   { "id": "zhao-mengfu",   "name": "趙孟頫", "dynasty": "元",   "aliases": ["趙子昂", "子昂", "松雪道人", "趙松雪", "鷗波", "趙體"] }
 ]

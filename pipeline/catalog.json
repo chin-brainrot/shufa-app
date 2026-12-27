@@ -193,7 +193,7 @@
     "scripts": [
       "xing"
     ],
-    "edition": "台北國立故宮博物院藏墨跡本（絹本烏絲欄）",
+    "edition": "台北國立故宮博物院藏宋米芾蜀素帖卷高清本（NPM-故書000071）",
     "approxChars": 550,
     "difficulty": 2,
     "phase": 4,
@@ -202,7 +202,7 @@
       "台北故宮 Open Data",
       "Wikimedia Commons"
     ],
-    "notes": "絹本有烏絲欄（7 頁 71 行逐行錨點對位）；593 字已匯出（隱藏 42 個連筆／烏絲欄干擾字）"
+    "notes": "故宮高清 6 張接圖去重拼接成 71 欄，分 7 頁逐欄錨點對位（3 倍解析度升級）"
   },
   {
     "id": "jiwang-shengjiaoxu",
@@ -277,5 +277,30 @@
       "台北故宮 Open Data"
     ],
     "notes": "13 張接圖去重拼接成 90 欄（不含篇名與款識），分 12 頁逐欄錨點對位；全部 12 張對照表逐格檢完，888 字全數可用"
+  },
+  {
+    "id": "songfengge",
+    "title": "松風閣詩帖",
+    "aliases": [
+      "松風閣詩",
+      "松風閣",
+      "自書松風閣詩"
+    ],
+    "author": "huang-tingjian",
+    "year": 1102,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏宋黃庭堅自書松風閣詩卷（NPM-故書000069）",
+    "approxChars": 151,
+    "difficulty": 2,
+    "phase": 8,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "台北故宮 Open Data"
+    ],
+    "notes": "6 張全解析接圖去重拼接成 29 欄，分 6 頁逐欄錨點對位；2 張對照表逐格檢完，150 字可用（隱藏 1 處原蹟點去誤筆「早」）"
   }
 ]

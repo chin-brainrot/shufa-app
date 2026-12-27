@@ -75,9 +75,9 @@
   },
   {
     "work": "shusutie",
-    "edition": "台北國立故宮博物院藏墨跡本（絹本烏絲欄）",
-    "url": "https://commons.wikimedia.org/wiki/File:%E8%9C%80%E7%B4%A0%E5%B8%96.jpg",
-    "license": "Public domain",
+    "edition": "台北國立故宮博物院藏宋米芾蜀素帖卷高清本（NPM-故書000071）",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000071_%E5%AE%8B%E7%B1%B3%E8%8A%BE%E8%9C%80%E7%B4%A0%E5%B8%96_%E5%8D%B7.pdf",
+    "license": "CC BY 4.0",
     "holder": "台北國立故宮博物院藏",
     "retrieved": "2026-12-27"
   },
@@ -86,6 +86,14 @@
     "edition": "台北國立故宮博物院藏元趙孟頫書前後赤壁賦卷（NPM-故書000081）",
     "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000081_%E5%85%83%E8%B6%99%E5%AD%9F%E9%A0%AB%E6%9B%B8%E5%89%8D%E5%BE%8C%E8%B5%A4%E5%A3%81%E8%B3%A6_%E5%8D%B7.pdf",
     "license": "Public domain",
+    "holder": "台北國立故宮博物院藏",
+    "retrieved": "2026-12-27"
+  },
+  {
+    "work": "songfengge",
+    "edition": "台北國立故宮博物院藏宋黃庭堅自書松風閣詩卷（NPM-故書000069）",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000069_%E5%AE%8B%E9%BB%83%E5%BA%AD%E5%A0%85%E8%87%AA%E6%9B%B8%E6%9D%BE%E9%A2%A8%E9%96%A3%E8%A9%A9_%E5%8D%B7.pdf",
+    "license": "CC BY 4.0",
     "holder": "台北國立故宮博物院藏",
     "retrieved": "2026-12-27"
   }

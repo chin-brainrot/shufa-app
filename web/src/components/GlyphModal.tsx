@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { glyphImageUrl } from '../lib/data';
+import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { toggleInList, useList } from '../lib/storage';
@@ -43,6 +44,8 @@ export function GlyphModal({
   const saved = { char, work: work.id, seq, page, script };
   const [grid, setGrid] = useState<GridMode>('mi');
   const [showReport, setShowReport] = useState(false);
+  const imgUrl = glyphImageUrl(work.id, seq);
+  const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl);
 
   return (
     <div
@@ -72,7 +75,15 @@ export function GlyphModal({
 
         <div class="modal-stage">
           <div class="modal-stage-inner">
-            <img src={glyphImageUrl(work.id, seq)} alt={`${work.title} ${char}`} />
+            <img
+              ref={imgRef}
+              src={imgUrl}
+              alt={`${work.title} ${char}`}
+              onLoad={onImageLoad}
+              style={{
+                transform: `translate(${offset.tx}%, ${offset.ty}%)`,
+              }}
+            />
             <GridOverlay mode={grid} />
           </div>
         </div>

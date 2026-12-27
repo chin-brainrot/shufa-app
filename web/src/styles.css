@@ -652,6 +652,7 @@ button {
   display: grid;
   place-items: center;
   margin: 0 auto;
+  overflow: hidden;
 }
 
 .modal-stage-inner {
@@ -659,8 +660,11 @@ button {
   height: 100%;
   aspect-ratio: 1 / 1;
   max-width: 100%;
-  display: grid;
-  place-items: center;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .modal-stage img {

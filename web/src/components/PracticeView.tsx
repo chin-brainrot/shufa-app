@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { glyphImageUrl, loadWorkGlyphs } from '../lib/data';
+import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { toggleInList, useList, type SavedGlyph } from '../lib/storage';
@@ -45,6 +46,8 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
   const [toast, setToast] = useState('');
   const compare = useComparePhoto();
   const touchX = useRef<number | null>(null);
+  const imgUrl = glyphImageUrl(workId, seq);
+  const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -208,9 +211,15 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
             <>
               <img
                 key={`${workId}-${seq}`}
-                src={glyphImageUrl(workId, seq)}
+                ref={imgRef}
+                src={imgUrl}
                 alt={`${cur.char}`}
-                style={{ width: `${prefs.size}%`, height: `${prefs.size}%` }}
+                onLoad={onImageLoad}
+                style={{
+                  width: `${prefs.size}%`,
+                  height: `${prefs.size}%`,
+                  transform: `translate(${offset.tx}%, ${offset.ty}%)`,
+                }}
                 draggable={false}
               />
               {compareMode && compare.photoUrl && (

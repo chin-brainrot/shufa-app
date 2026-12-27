@@ -17,7 +17,12 @@ const SPLIT_RE = /[\s，。；、！？,.;!?：:]+/;
 interface Cell {
   key: string;
   char: string;
-  cands: Cand[]; // 已排序，第一個為預設
+  cands: Cand[]; // 依目前篩選與優先順序排序，第一個為預設
+  allCands: Cand[]; // 所有書體之可替換選項（依優先順序排序）
+}
+
+function glyphKey(g: Cand): string {
+  return `${g.work}:${g.seq}`;
 }
 
 export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
@@ -28,7 +33,9 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
   const [vertical, setVertical] = useState(false);
   const [candMap, setCandMap] = useState<Map<string, Cand[]>>(new Map());
   const [loading, setLoading] = useState(false);
-  const [picks, setPicks] = useState<Record<string, number>>({});
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const [pickerKey, setPickerKey] = useState<string | null>(null);
+  const [pickerScript, setPickerScript] = useState<ScriptFilter>('all');
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -118,25 +125,32 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
       return 3;
     };
 
+    const sortFn = (a: Cand, b: Cand) => tier(a) - tier(b) || a.work.localeCompare(b.work) || a.seq - b.seq;
+
     const out: Cell[][] = lines.map((line, li) =>
       line.map((ch, ci) => {
-        const sorted = filtered(candMap.get(ch) ?? [])
-          .slice()
-          .sort((a, b) => tier(a) - tier(b) || a.work.localeCompare(b.work) || a.seq - b.seq);
-        return { key: `${li}-${ci}`, char: ch, cands: sorted };
+        const raw = candMap.get(ch) ?? [];
+        const allSorted = raw.slice().sort(sortFn);
+        const sorted = filtered(allSorted);
+        return { key: `${li}-${ci}`, char: ch, cands: sorted, allCands: allSorted };
       }),
     );
     return { cells: out, mainAuthor: main, preferredScript: pref as ScriptCode | null };
   }, [lines, candMap, scriptFilter, authorPref, data]);
 
-  // 選項改變時重置手動挑選
+  // 選項改變時重置手動挑選與彈窗
   useEffect(() => {
     setPicks({});
+    setPickerKey(null);
   }, [committed, scriptFilter, authorPref]);
 
   function pickedGlyph(c: Cell): Cand | undefined {
-    if (c.cands.length === 0) return undefined;
-    return c.cands[(picks[c.key] ?? 0) % c.cands.length];
+    const pickedId = picks[c.key];
+    if (pickedId) {
+      const found = c.allCands.find((g) => glyphKey(g) === pickedId);
+      if (found) return found;
+    }
+    return c.cands[0];
   }
 
   const all = cells.flat();
@@ -377,7 +391,6 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
               <div key={li} class="collect-line">
                 {line.map((c) => {
                   const g = pickedGlyph(c);
-                  const idx = (picks[c.key] ?? 0) % Math.max(1, c.cands.length);
                   if (!g) {
                     return (
                       <div key={c.key} class="collect-cell missing" title="目前字帖未收錄此字">
@@ -389,18 +402,22 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                   const work = data.workMap.get(g.work);
                   const author = data.authorMap.get(work?.author ?? '');
                   const isFill = (work?.author ?? '') !== mainAuthor;
+                  const totalOpts = c.allCands.length;
                   return (
                     <button
                       key={c.key}
                       type="button"
                       class={`collect-cell ${isFill ? 'fill' : ''}`}
-                      title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${SCRIPT_LABELS[g.script]}・點擊換字`}
-                      onClick={() => setPicks({ ...picks, [c.key]: idx + 1 })}
+                      title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${SCRIPT_LABELS[g.script]}・點擊選擇其他字體`}
+                      onClick={() => {
+                        setPickerScript(scriptFilter !== 'all' && c.cands.length > 0 ? scriptFilter : 'all');
+                        setPickerKey(c.key);
+                      }}
                     >
                       <img src={glyphImageUrl(g.work, g.seq)} alt={c.char} draggable={false} />
                       <span class="collect-cell-tag">
                         {author?.name?.slice(0, 1)}
-                        {c.cands.length > 1 ? ` ${idx + 1}/${c.cands.length}` : ''}
+                        {totalOpts > 1 ? ` ${totalOpts}選` : ''}
                       </span>
                     </button>
                   );
@@ -409,7 +426,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
             ))}
           </div>
 
-          <p class="collect-hint">點擊單字換成另一個版本；紅框為補字（非主要書家）。</p>
+          <p class="collect-hint">點擊單字查看所有可更換的字體與版本；紅框為補字（非主要書家）。</p>
 
           <div class="collect-actions">
             <button
@@ -424,6 +441,114 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
           </div>
         </>
       )}
+
+      {(() => {
+        if (!pickerKey) return null;
+        const cell = all.find((x) => x.key === pickerKey);
+        if (!cell) return null;
+        const current = pickedGlyph(cell);
+        const currentId = current ? glyphKey(current) : '';
+        const availScripts = cell.allCands
+          .map((g) => g.script)
+          .filter((s, i, a) => a.indexOf(s) === i);
+        const shown =
+          pickerScript === 'all'
+            ? cell.allCands
+            : cell.allCands.filter((g) => g.script === pickerScript);
+
+        return (
+          <div
+            class="modal-backdrop collect-picker-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`選擇「${cell.char}」的字體`}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPickerKey(null);
+            }}
+          >
+            <div class="modal-card collect-picker-card">
+              <div class="modal-header">
+                <div class="modal-char-heading">
+                  <span class="modal-char-big">{cell.char}</span>
+                  <span style={{ fontSize: '13px', color: 'var(--ink-secondary)' }}>
+                    可選 {cell.allCands.length} 個字形
+                  </span>
+                </div>
+                <button
+                  class="modal-close"
+                  type="button"
+                  onClick={() => setPickerKey(null)}
+                  aria-label="關閉"
+                >
+                  ×
+                </button>
+              </div>
+
+              {availScripts.length > 1 && (
+                <div class="collect-picker-tabs">
+                  <button
+                    type="button"
+                    class={`chip ${pickerScript === 'all' ? 'active' : ''}`}
+                    onClick={() => setPickerScript('all')}
+                  >
+                    全部 {cell.allCands.length}
+                  </button>
+                  {availScripts.map((s) => {
+                    const cnt = cell.allCands.filter((g) => g.script === s).length;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        class={`chip ${pickerScript === s ? 'active' : ''}`}
+                        onClick={() => setPickerScript(s)}
+                      >
+                        {SCRIPT_LABELS[s]} {cnt}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div class="collect-picker-body">
+                <div class="glyph-grid collect-picker-grid">
+                  {shown.map((g) => {
+                    const id = glyphKey(g);
+                    const selected = id === currentId;
+                    const work = data.workMap.get(g.work);
+                    const author = data.authorMap.get(work?.author ?? '');
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        class={`glyph-card collect-picker-item ${selected ? 'selected' : ''}`}
+                        onClick={() => {
+                          setPicks((prev) => ({ ...prev, [cell.key]: id }));
+                          setPickerKey(null);
+                        }}
+                      >
+                        <div class="glyph-thumb">
+                          <img src={glyphImageUrl(g.work, g.seq)} alt={cell.char} loading="lazy" />
+                          {selected && <span class="collect-picker-badge">目前</span>}
+                          {g.char !== cell.char && (
+                            <span class="glyph-variant-tag">{g.char}</span>
+                          )}
+                          {pickerScript === 'all' && (
+                            <span class="collect-picker-script">{SCRIPT_LABELS[g.script]}</span>
+                          )}
+                        </div>
+                        <div class="glyph-meta">
+                          <span class="glyph-author">{author?.name ?? work?.author ?? ''}</span>
+                          <span class="glyph-work">{work?.aliases[0] ?? work?.title ?? g.work}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {toast && <div class="toast">{toast}</div>}
     </div>

@@ -219,14 +219,16 @@
     "scripts": [
       "xing"
     ],
-    "approxChars": 1900,
+    "edition": "台北國立故宮博物院藏唐懷仁集王聖教序（NPM-贈拓000445）",
+    "approxChars": 1781,
     "difficulty": 3,
     "phase": 5,
-    "status": "todo",
+    "status": "done",
     "sourceHints": [
-      "Wikimedia Commons"
+      "Wikimedia Commons",
+      "台北故宮 Open Data"
     ],
-    "notes": "懷仁集王羲之字；搜尋「懷仁」也要找到"
+    "notes": "50 半頁均勻四欄動態規劃切字＋逐欄錨點對位；1,781 字可用（隱藏 77 個白紙補丁／殘缺／空白字）"
   },
   {
     "id": "jizhiwengao",
@@ -302,5 +304,54 @@
       "台北故宮 Open Data"
     ],
     "notes": "6 張全解析接圖去重拼接成 29 欄，分 6 頁逐欄錨點對位；2 張對照表逐格檢完，150 字可用（隱藏 1 處原蹟點去誤筆「早」）"
+  },
+  {
+    "id": "huangfudan",
+    "title": "皇甫誕碑",
+    "aliases": [
+      "皇甫君碑",
+      "皇甫誕府君碑",
+      "弘義明公皇甫府君碑"
+    ],
+    "author": "ouyang-xun",
+    "year": null,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏唐歐陽詢書皇甫誕府君碑墨拓本冊（NPM-贈拓000302）",
+    "approxChars": 1240,
+    "difficulty": 1,
+    "phase": 8,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "台北故宮 Open Data"
+    ],
+    "notes": "宋拓剪裱本，36 半頁 5×8 格逐欄錨點對位；全部 16 張對照表逐格檢完，1,234 字可用（隱藏 6 個白斑剝蝕／空白字）"
+  },
+  {
+    "id": "maguxiantanji",
+    "title": "麻姑仙壇記",
+    "aliases": [
+      "麻姑山仙壇記",
+      "小字麻姑仙壇記"
+    ],
+    "author": "yan-zhenqing",
+    "year": 771,
+    "form": "帖",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏唐搨顏真卿麻姑仙壇記卷（小字本，NPM-故帖000003）",
+    "approxChars": 901,
+    "difficulty": 2,
+    "phase": 8,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "台北故宮 Open Data"
+    ],
+    "notes": "唐搨小字本 2 幅共 46 欄逐欄錨點對位（含平抬空格修正）；901 字全數對位正確"
   }
 ]

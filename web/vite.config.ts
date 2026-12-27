@@ -1,0 +1,74 @@
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+const base = '/shufa-app/';
+
+export default defineConfig({
+  base,
+  plugins: [
+    preact(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'icons/icon-192.svg', 'icons/icon-512.svg'],
+      manifest: {
+        name: '書法字帖',
+        short_name: '書法字帖',
+        description: '歷代名家書法字帖檢索與閱讀工具，支援繁簡異體字通查',
+        lang: 'zh-Hant',
+        theme_color: '#1c1917',
+        background_color: '#f8f4ec',
+        display: 'standalone',
+        start_url: base,
+        scope: base,
+        icons: [
+          {
+            src: 'icons/icon-192.svg',
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+          {
+            src: 'icons/icon-512.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+        ],
+      },
+      workbox: {
+        // Keep precache light (only app shell), cache data/images at runtime
+        globPatterns: ['**/*.{js,css,html,svg,ico}'],
+        globIgnores: ['data/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/data\/.*\.json$/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'shufa-data-json',
+              expiration: {
+                maxEntries: 500,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern: /\/data\/(glyphs|works)\/.*\.webp$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'shufa-images',
+              expiration: {
+                maxEntries: 1500,
+                maxAgeSeconds: 60 * 60 * 24 * 60,
+              },
+            },
+          },
+        ],
+      },
+    }),
+  ],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+  },
+});

@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'preact/hooks';
+import { loadAppData } from './lib/data';
+import { navigate, parseHash, type Route } from './lib/router';
+import type { AppData } from './types';
+import { CharSearchView } from './components/CharSearchView';
+import { WorksView } from './components/WorksView';
+import { ReaderView } from './components/ReaderView';
+
+export function App() {
+  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [data, setData] = useState<AppData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    loadAppData()
+      .then(setData)
+      .catch((err) => setError(err instanceof Error ? err.message : String(err)));
+  }, []);
+
+  const isCharTab = route.name === 'home' || route.name === 'char';
+  const isWorksTab = route.name === 'works' || route.name === 'work';
+
+  return (
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" class="brand" onClick={() => navigate({ name: 'home' })}>
+            <span class="brand-seal" aria-hidden="true">書</span>
+            <span class="brand-title">書法字帖</span>
+          </button>
+
+          <nav class="nav-tabs" aria-label="主要導覽">
+            <button
+              type="button"
+              class={`nav-tab ${isCharTab ? 'active' : ''}`}
+              onClick={() => navigate({ name: 'home' })}
+            >
+              查字
+            </button>
+            <button
+              type="button"
+              class={`nav-tab ${isWorksTab ? 'active' : ''}`}
+              onClick={() => navigate({ name: 'works' })}
+            >
+              字帖
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {error ? (
+        <main class="main">
+          <div class="state-box">
+            <h3>資料載入失敗</h3>
+            <p>{error}</p>
+          </div>
+        </main>
+      ) : !data ? (
+        <main class="main">
+          <div class="state-box">
+            <p>載入字帖資料中…</p>
+          </div>
+        </main>
+      ) : route.name === 'work' ? (
+        <ReaderView
+          data={data}
+          workId={route.workId}
+          page={route.page}
+          initialSeq={route.seq}
+        />
+      ) : (
+        <>
+          <main class="main">
+            {route.name === 'works' ? (
+              <WorksView data={data} initialQuery={route.query} />
+            ) : (
+              <CharSearchView
+                data={data}
+                initialChar={route.name === 'char' ? route.char : ''}
+              />
+            )}
+          </main>
+          <footer class="footer">
+            資料版本 v{data.meta.version}・更新於 {data.meta.updated}・圖片來源：公開典藏（詳見 sources.json）
+          </footer>
+        </>
+      )}
+    </div>
+  );
+}

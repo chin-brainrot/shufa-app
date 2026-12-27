@@ -1,0 +1,42 @@
+import { dataUrl } from '../lib/data';
+import { navigate } from '../lib/router';
+import { SCRIPT_LABELS, type Author, type Work } from '../types';
+
+interface WorkCardProps {
+  work: Work;
+  author?: Author;
+}
+
+export function WorkCard({ work, author }: WorkCardProps) {
+  return (
+    <button
+      type="button"
+      class="work-card"
+      onClick={() => navigate({ name: 'work', workId: work.id, page: 1 })}
+    >
+      <div class="work-cover">
+        <img src={dataUrl(work.cover)} alt={work.title} loading="lazy" />
+      </div>
+      <div class="work-info">
+        <div>
+          <h3 class="work-title">{work.title}</h3>
+          <div class="work-author-line">
+            {author ? `${author.dynasty}・${author.name}` : work.author}
+            {work.year ? `（${work.year}）` : ''}
+          </div>
+          <div class="work-edition">{work.edition}</div>
+        </div>
+        <div class="work-tags">
+          {work.scripts.map((s) => (
+            <span key={s} class="script-badge">
+              {SCRIPT_LABELS[s]}
+            </span>
+          ))}
+          <span>{work.pages.length} 頁</span>
+          <span>・</span>
+          <span>{work.glyphCount.toLocaleString()} 字</span>
+        </div>
+      </div>
+    </button>
+  );
+}

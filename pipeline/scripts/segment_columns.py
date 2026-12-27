@@ -21,11 +21,11 @@ def compute_ink_mask(gray: np.ndarray, mode: str = "rubbing") -> np.ndarray:
     # Remove tiny dust specks
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-    # Remove thin white scan-border artifacts along extreme 8px outer rim
-    mask[:, :8] = 0
-    mask[:, -8:] = 0
-    mask[:8, :] = 0
-    mask[-8:, :] = 0
+    # Remove thin white scan-border artifacts along outer rim
+    mask[:, :24] = 0
+    mask[:, -24:] = 0
+    mask[:20, :] = 0
+    mask[-20:, :] = 0
     return mask
 
 
@@ -190,8 +190,11 @@ def segment_page_columns(
             else:
                 lx0, lx1 = cx0, cx1
 
-            # Ignore tiny stray scan-dust specks
+            # Ignore tiny stray scan-dust specks or empty border strips
             if (ry1 - ry0) < (h / rows) * 0.14 and (lx1 - lx0) < cw * 0.18:
+                continue
+            ink_ratio = float((sub > 0).mean()) if sub.size else 0.0
+            if ink_ratio < 0.025 and (lx1 - lx0) < cw * 0.40:
                 continue
 
             # Make box slightly square-ish & nicely padded
@@ -208,7 +211,6 @@ def segment_page_columns(
             by0 = max(0, int(round(cy - half)))
             by1 = min(h, int(round(cy + half)))
 
-            ink_ratio = float((sub > 0).mean()) if sub.size else 0.0
             slots.append(
                 {
                     "page": page_num,

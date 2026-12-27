@@ -829,7 +829,7 @@
         "h": 1523
       }
     ],
-    "glyphCount": 1617,
+    "glyphCount": 1618,
     "cover": "glyphs/yanqinli/0001.webp"
   },
   {
@@ -1169,7 +1169,7 @@
         "h": 2000
       }
     ],
-    "glyphCount": 2011,
+    "glyphCount": 2008,
     "cover": "glyphs/duobaota/0001.webp"
   },
   {
@@ -1375,7 +1375,7 @@
         "h": 1922
       }
     ],
-    "glyphCount": 1216,
+    "glyphCount": 1200,
     "cover": "glyphs/xuanmita/0001.webp"
   },
   {
@@ -2015,7 +2015,48 @@
         "h": 1255
       }
     ],
-    "glyphCount": 1412,
+    "glyphCount": 1458,
     "cover": "glyphs/yanta-shengjiaoxu/0001.webp"
+  },
+  {
+    "id": "lantingxu",
+    "title": "蘭亭序",
+    "aliases": [
+      "蘭亭集序",
+      "神龍本蘭亭",
+      "馮承素摹本"
+    ],
+    "author": "wang-xizhi",
+    "compiler": null,
+    "year": 353,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "唐馮承素摹本（神龍本）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 1124,
+        "h": 1470
+      },
+      {
+        "n": 2,
+        "w": 1052,
+        "h": 1470
+      },
+      {
+        "n": 3,
+        "w": 965,
+        "h": 1470
+      },
+      {
+        "n": 4,
+        "w": 962,
+        "h": 1470
+      }
+    ],
+    "glyphCount": 322,
+    "cover": "glyphs/lantingxu/0001.webp"
   }
 ]

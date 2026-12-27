@@ -426,5 +426,29 @@
       "Wikimedia Commons"
     ],
     "notes": "6 張全解析接圖去重拼接成 56 欄，逐欄錨點對位；8 張對照表逐格全檢，621 字可用（隱藏 18 個印遮篇名、重文符號、款識與局部連筆字）"
+  },
+  {
+    "id": "gengzhitu",
+    "title": "耕織圖詩",
+    "aliases": [
+      "元趙孟頫書耕織圖詩",
+      "耕織圖"
+    ],
+    "author": "zhao-mengfu",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏元趙孟頫書耕織圖詩卷（NPM-故書000411）",
+    "approxChars": 1920,
+    "difficulty": 2,
+    "phase": 9,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "3 張全解析絹本接圖拼接成 97 欄（耕詩 12 首＋織詩 12 首），分 6 頁依實測烏絲欄動態規劃切字；隱藏 54 個月次小字與「右耕」標記，1,920 字楷書全數匯出"
   }
 ]

@@ -3169,5 +3169,55 @@
     ],
     "glyphCount": 621,
     "cover": "glyphs/xianjufu/0004.webp"
+  },
+  {
+    "id": "gengzhitu",
+    "title": "耕織圖詩",
+    "aliases": [
+      "元趙孟頫書耕織圖詩",
+      "耕織圖"
+    ],
+    "author": "zhao-mengfu",
+    "compiler": null,
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏元趙孟頫書耕織圖詩卷（NPM-故書000411）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 1090,
+        "h": 1610
+      },
+      {
+        "n": 2,
+        "w": 1079,
+        "h": 1610
+      },
+      {
+        "n": 3,
+        "w": 1141,
+        "h": 1610
+      },
+      {
+        "n": 4,
+        "w": 1078,
+        "h": 1610
+      },
+      {
+        "n": 5,
+        "w": 1065,
+        "h": 1610
+      },
+      {
+        "n": 6,
+        "w": 1085,
+        "h": 1610
+      }
+    ],
+    "glyphCount": 1897,
+    "cover": "glyphs/gengzhitu/0001.webp"
   }
 ]

@@ -251,5 +251,31 @@
       "Wikimedia Commons"
     ],
     "notes": "大量塗改；被塗去的字不收錄"
+  },
+  {
+    "id": "chibifu",
+    "title": "前後赤壁賦",
+    "aliases": [
+      "赤壁賦",
+      "前赤壁賦",
+      "後赤壁賦",
+      "趙孟頫赤壁賦"
+    ],
+    "author": "zhao-mengfu",
+    "year": 1300,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏元趙孟頫書前後赤壁賦卷（NPM-故書000081）",
+    "approxChars": 888,
+    "difficulty": 2,
+    "phase": 4,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "台北故宮 Open Data"
+    ],
+    "notes": "13 張接圖去重拼接成 90 欄（不含篇名與款識），分 12 頁逐欄錨點對位；全部 12 張對照表逐格檢完，888 字全數可用"
   }
 ]

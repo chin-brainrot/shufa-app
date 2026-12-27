@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 from align_anchored import parse_anchored_text
 
 
-def compute_ink_mask(img_rgb: np.ndarray, ink_thresh: int = 38, seal_diff: int = 24) -> np.ndarray:
+def compute_ink_mask(img_rgb: np.ndarray, ink_thresh: int = 38, seal_diff: int = 24, seal_dilate: int = 0) -> np.ndarray:
     """Return float32 ink intensity map [0..1], with red seals suppressed."""
     r = img_rgb[:, :, 0].astype(np.float32)
     g = img_rgb[:, :, 1].astype(np.float32)
@@ -34,6 +34,9 @@ def compute_ink_mask(img_rgb: np.ndarray, ink_thresh: int = 38, seal_diff: int =
 
     # Suppress red seals: red channel significantly higher than green & blue
     is_red = ((r - g) > seal_diff) & ((r - b) > seal_diff)
+    if seal_dilate > 0:
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (seal_dilate, seal_dilate))
+        is_red = cv2.dilate(is_red.astype(np.uint8), k).astype(bool)
     darkness[is_red] = 0.0
 
     # Threshold weak paper texture
@@ -120,6 +123,9 @@ def segment_column_dp(
     x_offset: int,
     y_offset: int,
     pad: int = 4,
+    cut_w: float = 5.0,
+    h_w: float = 1.1,
+    exp_rel: list[float] | None = None,
 ) -> list[dict]:
     """Partition a single column ink map (H x W) into exactly `n_chars` boxes top-to-bottom."""
     H, W = col_ink.shape
@@ -154,6 +160,9 @@ def segment_column_dp(
             }
         ]
 
+    if exp_rel is None:
+        exp_rel = [1.0] * n_chars
+    unit_h = span / sum(exp_rel)
     avg_h = span / n_chars
     step = max(2, span // 450)
     ys = list(range(top_y, bot_y + 1, step))
@@ -177,10 +186,11 @@ def segment_column_dp(
     prev = np.full((n_chars + 1, M), -1, dtype=np.int32)
     dp[0, 0] = 0.0
 
-    min_h = max(14.0, avg_h * 0.22)
-    max_h = avg_h * 2.0
 
     for k in range(1, n_chars + 1):
+        eh = unit_h * exp_rel[k - 1]
+        min_h = max(10.0, eh * 0.22) if exp_rel[k - 1] < 1.0 else max(14.0, avg_h * 0.22)
+        max_h = eh * 2.0
         for j in range(k, M):
             yj = ys[j]
             best_v = INF
@@ -194,9 +204,9 @@ def segment_column_dp(
                 if dp[k - 1, i] >= INF:
                     continue
                 seg_ink = cum_ink[yj] - cum_ink[ys[i]]
-                empty_pen = 1000.0 if seg_ink < min_seg_ink else 0.0
-                h_pen = ((h - avg_h) / avg_h) ** 2 * 1.1
-                c = dp[k - 1, i] + h_pen + empty_pen + (cut_cost[j] * 5.0 if k < n_chars else 0.0)
+                empty_pen = 1000.0 if seg_ink < min_seg_ink * min(1.0, exp_rel[k - 1]) else 0.0
+                h_pen = ((h - eh) / eh) ** 2 * h_w
+                c = dp[k - 1, i] + h_pen + empty_pen + (cut_cost[j] * cut_w if k < n_chars else 0.0)
                 if c < best_v:
                     best_v = c
                     best_i = i
@@ -263,6 +273,10 @@ def main() -> None:
     parser.add_argument("--y-max", type=int, default=0, help="0 means full height")
     parser.add_argument("--ink-thresh", type=int, default=38)
     parser.add_argument("--seal-diff", type=int, default=24)
+    parser.add_argument("--placeholder-rel", type=float, default=1.0, help="Expected height of a placeholder slot relative to a normal glyph (e.g. 0.35 for ditto marks)")
+    parser.add_argument("--cut-weight", type=float, default=5.0)
+    parser.add_argument("--h-weight", type=float, default=1.1)
+    parser.add_argument("--seal-dilate", type=int, default=0, help="Dilate red-seal mask by N px so seal fringes never count as ink")
     parser.add_argument("--debug-dir", type=Path, default=None)
     parser.add_argument("--col-splits-json", type=Path, default=None, help="Optional manual column x-bounds JSON")
     parser.add_argument("--col-margin", type=int, default=0, help="Trim pixels on left/right of each column when computing ink projection (ignores ruled lines)")
@@ -277,7 +291,7 @@ def main() -> None:
     y_max = args.y_max if args.y_max > 0 else H
 
     img_rgb = np.array(pil_img)
-    ink = compute_ink_mask(img_rgb, ink_thresh=args.ink_thresh, seal_diff=args.seal_diff)
+    ink = compute_ink_mask(img_rgb, ink_thresh=args.ink_thresh, seal_diff=args.seal_diff, seal_dilate=args.seal_dilate)
 
     pages_spec = parse_anchored_text(args.anchored_txt.read_text(encoding="utf-8"), "xing", False)
     # Count total columns across all pages
@@ -329,7 +343,8 @@ def main() -> None:
             ix1 = max(ix0 + 4, cx1 - m)
             col_ink = ink[py0:py1, ix0:ix1]
             # Segment into len(chars) boxes
-            boxes = segment_column_dp(col_ink, len(chars), ix0 - px0, 0)
+            boxes = segment_column_dp(col_ink, len(chars), ix0 - px0, 0, cut_w=args.cut_weight, h_w=args.h_weight,
+                exp_rel=[args.placeholder_rel if not ch else 1.0 for ch, _ in chars])
             if draw:
                 draw.line([(cx0 - px0, 0), (cx0 - px0, page_crop.height)], fill=(255, 80, 80), width=1)
                 draw.line([(cx1 - px0, 0), (cx1 - px0, page_crop.height)], fill=(255, 80, 80), width=1)

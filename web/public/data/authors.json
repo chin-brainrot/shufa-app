@@ -7,5 +7,6 @@
   { "id": "wang-xizhi",    "name": "王羲之", "dynasty": "東晉", "aliases": ["王右軍", "書聖", "逸少"] },
   { "id": "huairen",       "name": "懷仁",   "dynasty": "唐",   "aliases": ["釋懷仁"] },
   { "id": "su-shi",        "name": "蘇軾",   "dynasty": "北宋", "aliases": ["蘇東坡", "東坡", "子瞻"] },
-  { "id": "mi-fu",         "name": "米芾",   "dynasty": "北宋", "aliases": ["米南宮", "米元章", "米襄陽", "米顛"] }
+  { "id": "mi-fu",         "name": "米芾",   "dynasty": "北宋", "aliases": ["米南宮", "米元章", "米襄陽", "米顛"] },
+  { "id": "zhao-mengfu",   "name": "趙孟頫", "dynasty": "元",   "aliases": ["趙子昂", "子昂", "松雪道人", "趙松雪", "鷗波", "趙體"] }
 ]

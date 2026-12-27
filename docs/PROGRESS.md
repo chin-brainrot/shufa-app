@@ -2,8 +2,8 @@
 
 ## 目前狀態
 
-- **已完成階段**：0（建立專案）、1（跑通資料流程：《九成宮醴泉銘》）
-- **下一步**：階段 2，建立 App 第一版（字帖搜尋、單字搜尋、異體字通查、字帖閱讀器）並部署到 GitHub Pages
+- **已完成階段**：0（建立專案）、1（跑通資料流程：《九成宮醴泉銘》）、2（App 第一版並部署到 GitHub Pages）
+- **下一步**：階段 3，處理其餘楷書字帖（《顏勤禮碑》、《多寶塔碑》、《玄祕塔碑》、《雁塔聖教序》）
 
 ## 階段紀錄
 
@@ -37,14 +37,26 @@
   - `variants.json`: 225 組繁簡／異體對照
   - `pages`: 48 張 WebP（2.7 MB），`glyphs/`: 1,108 張 WebP（4.4 MB）
 
-## 階段 2 待辦（給下一個對話）
+### 階段 2：App 第一版（2026-12-27）
 
-1. 在 `web/` 初始化 Vite + Preact + TypeScript 專案（含 `vite-plugin-pwa`）
-2. 實作核心頁面與功能：
-   - 字帖搜尋（按人名、別名、字帖名）
-   - 單字搜尋（按書體分組，支援 `variants.json` 繁簡異體通查）
-   - 字帖閱讀器（整頁圖縮放，點字框顯示釋文與單字放大）
-3. 設定 GitHub Pages 並部署，在手機測試
+- **前端架構**：`web/` 初始化 Vite 6 + Preact + TypeScript + `vite-plugin-pwa`
+  - Hash routing（`#/`、`#/char/{字}`、`#/works`、`#/work/{workId}?page=&seq=`），相容 GitHub Pages 子路徑 `/shufa-app/`
+  - PWA Service Worker 僅 precache App Shell（49.79 KiB），`data/*.json` 用 `StaleWhileRevalidate`、WebP 圖片用 `CacheFirst` 執行期快取
+- **已實作功能**：
+  - 單字搜尋（`CharSearchView`）：支援繁簡／異體字通查（`variants.json`）、按書體分組、多字輸入選取、單字放大彈窗（附米字格／九宮格／無格切換）並可跳轉至字帖閱讀器
+  - 字帖搜尋（`WorksView`）：按書法家、別名、字帖名、版本搜尋及書體篩選
+  - 字帖閱讀器（`ReaderView`）：整頁圖縮放（60%–250%）、頁碼切換與下拉跳頁、字框顯示開關、點字框顯示釋文與單字放大、底部本頁釋文列（可點選定位）、標記 `hidden: true` 之殘缺／模糊字提示
+- **部署**：新增 `.github/workflows/deploy.yml` 並啟用 GitHub Pages（workflow 模式）
+  - 網址：https://chin-brainrot.github.io/shufa-app/
+
+## 階段 3 待辦（給下一個對話）
+
+1. 依階段 1 流程處理其餘 4 本楷書字帖：
+   - 顏真卿《顏勤禮碑》
+   - 顏真卿《多寶塔碑》
+   - 柳公權《玄祕塔碑》
+   - 褚遂良《雁塔聖教序》
+2. 輸出更新 `web/public/data/`（`meta.json` `version` 遞增）並推送觸發 GitHub Pages 自動重新部署
 
 ## 已知問題 / 待決定
 

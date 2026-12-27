@@ -353,5 +353,78 @@
       "台北故宮 Open Data"
     ],
     "notes": "唐搨小字本 2 幅共 46 欄逐欄錨點對位（含平抬空格修正）；901 字全數對位正確"
+  },
+  {
+    "id": "yuanhuishi",
+    "title": "曹植元會詩",
+    "aliases": [
+      "元會詩",
+      "米芾元會詩"
+    ],
+    "author": "mi-fu",
+    "year": 1106,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏宋米芾書曹植元會詩卷（NPM-故書000400）",
+    "approxChars": 107,
+    "difficulty": 2,
+    "phase": 9,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "7 張全解析接圖去重拼接成 29 欄，分 5 頁逐欄錨點對位；2 張對照表逐格全檢，107 字全數可用"
+  },
+  {
+    "id": "mifu-zhenji",
+    "title": "米芾真蹟卷",
+    "aliases": [
+      "奉和幸韋嗣立山莊侍宴",
+      "致爽軒詩",
+      "米芾真蹟"
+    ],
+    "author": "mi-fu",
+    "year": 1103,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏宋米芾真蹟卷（NPM-故書000401）",
+    "approxChars": 121,
+    "difficulty": 2,
+    "phase": 9,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "5 張全解析接圖去重拼接成 26 欄，分 4 頁逐欄錨點對位；2 張對照表全檢並合併修正「應」字，121 字可用（隱藏 1 處與「首」相連的「一」字）"
+  },
+  {
+    "id": "xianjufu",
+    "title": "閒居賦",
+    "aliases": [
+      "趙孟頫閒居賦",
+      "元趙孟頫書閒居賦"
+    ],
+    "author": "zhao-mengfu",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏元趙孟頫書閒居賦卷（NPM-故書000080）",
+    "approxChars": 621,
+    "difficulty": 2,
+    "phase": 9,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "6 張全解析接圖去重拼接成 56 欄，逐欄錨點對位；8 張對照表逐格全檢，621 字可用（隱藏 18 個印遮篇名、重文符號、款識與局部連筆字）"
   }
 ]

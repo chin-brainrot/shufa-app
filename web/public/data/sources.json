@@ -50,11 +50,35 @@
     "pdf_pages_used": "p3-65"
   },
   {
+    "work": "zhiyong-qianziwen",
+    "edition": "台北國立故宮博物院藏墨拓智永書真草千文冊（NPM-故帖000004）",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E5%B8%96000004_%E5%A2%A8%E6%8B%93%E6%99%BA%E6%B0%B8%E6%9B%B8%E7%9C%9F%E8%8D%89%E5%8D%83%E6%96%87_%E5%86%8A.pdf",
+    "license": "CC BY 4.0",
+    "holder": "國立故宮博物院，台北（CC BY 4.0 @ www.npm.gov.tw）",
+    "retrieved": "2026-12-27"
+  },
+  {
     "work": "lantingxu",
     "edition": "唐馮承素摹本（神龍本）",
     "url": "https://commons.wikimedia.org/wiki/File:LantingXu.jpg",
     "license": "Public domain",
     "holder": "北京故宮博物院藏",
+    "retrieved": "2026-12-27"
+  },
+  {
+    "work": "hanshitie",
+    "edition": "台北國立故宮博物院藏墨跡本（蘇軾本文）",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%AF%92%E9%A3%9F%E5%B8%96.jpg",
+    "license": "Public domain",
+    "holder": "台北國立故宮博物院藏",
+    "retrieved": "2026-12-27"
+  },
+  {
+    "work": "shusutie",
+    "edition": "台北國立故宮博物院藏墨跡本（絹本烏絲欄）",
+    "url": "https://commons.wikimedia.org/wiki/File:%E8%9C%80%E7%B4%A0%E5%B8%96.jpg",
+    "license": "Public domain",
+    "holder": "台北國立故宮博物院藏",
     "retrieved": "2026-12-27"
   }
 ]

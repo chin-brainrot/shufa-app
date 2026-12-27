@@ -40,7 +40,7 @@
     "sourceHints": [
       "Wikimedia Commons"
     ],
-    "notes": "初拓顏勤禮碑上下冊；1,617 字已匯出（隱藏 9 個剝蝕／低墨量字）"
+    "notes": "初拓顏勤禮碑上下冊；Vision OCR 覆檢並修正 4 處碑文增脫偏移，1,614 字已匯出（隱藏 13 個剝蝕／低墨量字）"
   },
   {
     "id": "duobaota",
@@ -62,7 +62,7 @@
     "sourceHints": [
       "Wikimedia Commons"
     ],
-    "notes": "明拓本故宮博物院藏；2,011 字已匯出（逐欄 4×8 切字，隱藏 14 個低墨量／合刻其一至七字）"
+    "notes": "明拓本故宮博物院藏；Vision OCR 覆檢全 64 頁零偏移，2,008 字已匯出（隱藏 10 個合刻其一至七及末行字）"
   },
   {
     "id": "xuanmita",
@@ -85,7 +85,7 @@
     "sourceHints": [
       "Wikimedia Commons"
     ],
-    "notes": "NDL852279 拓本；1,216 字已匯出（逐欄 6×6 切字，隱藏 22 個細碎／低墨量字）"
+    "notes": "NDL852279 拓本；改用逐頁逐欄錨點對位＋Vision OCR＋16 張對照表全檢，1,108 字已匯出（隱藏 112 個半頁裁切／局部缺字框）"
   },
   {
     "id": "yanta-shengjiaoxu",
@@ -118,19 +118,20 @@
     ],
     "author": "zhiyong",
     "year": null,
-    "form": "墨跡",
+    "form": "帖",
     "scripts": [
       "kai",
       "cao"
     ],
+    "edition": "台北國立故宮博物院藏墨拓智永書真草千文冊（NPM-故帖000004）",
     "approxChars": 2000,
     "difficulty": 2,
     "phase": 4,
-    "status": "todo",
+    "status": "done",
     "sourceHints": [
       "Wikimedia Commons（小川本或關中本）"
     ],
-    "notes": "楷草逐行交替，按行標記書體"
+    "notes": "楷草逐行交替，51 半頁逐頁逐欄錨點對位；1,976 字已匯出（985 楷書 + 991 草書，隱藏 24 字）"
   },
   {
     "id": "lantingxu",
@@ -150,11 +151,11 @@
     "approxChars": 324,
     "difficulty": 2,
     "phase": 4,
-    "status": "todo",
+    "status": "done",
     "sourceHints": [
       "Wikimedia Commons"
     ],
-    "notes": ""
+    "notes": "4 頁 28 行逐行錨點對位；322 字全數通過對照表檢查匯出"
   },
   {
     "id": "hanshitie",
@@ -169,15 +170,16 @@
     "scripts": [
       "xing"
     ],
+    "edition": "台北國立故宮博物院藏墨跡本（蘇軾本文）",
     "approxChars": 129,
     "difficulty": 2,
     "phase": 4,
-    "status": "todo",
+    "status": "done",
     "sourceHints": [
       "台北故宮 Open Data",
       "Wikimedia Commons"
     ],
-    "notes": "只取蘇軾本文，不含黃庭堅跋"
+    "notes": "只取蘇軾本文（3 頁 17 行逐行錨點對位）；123 字全數通過對照表檢查匯出"
   },
   {
     "id": "shusutie",
@@ -191,15 +193,16 @@
     "scripts": [
       "xing"
     ],
+    "edition": "台北國立故宮博物院藏墨跡本（絹本烏絲欄）",
     "approxChars": 550,
     "difficulty": 2,
     "phase": 4,
-    "status": "todo",
+    "status": "done",
     "sourceHints": [
       "台北故宮 Open Data",
       "Wikimedia Commons"
     ],
-    "notes": "絹本有烏絲欄"
+    "notes": "絹本有烏絲欄（7 頁 71 行逐行錨點對位）；593 字已匯出（隱藏 42 個連筆／烏絲欄干擾字）"
   },
   {
     "id": "jiwang-shengjiaoxu",

@@ -1,0 +1,11 @@
+[
+  { "id": "ouyang-xun",    "name": "歐陽詢", "dynasty": "唐",   "aliases": ["歐陽率更", "率更", "歐體"] },
+  { "id": "yan-zhenqing",  "name": "顏真卿", "dynasty": "唐",   "aliases": ["顏魯公", "顏平原", "顏體"] },
+  { "id": "liu-gongquan",  "name": "柳公權", "dynasty": "唐",   "aliases": ["柳誠懸", "柳體"] },
+  { "id": "chu-suiliang",  "name": "褚遂良", "dynasty": "唐",   "aliases": ["褚河南", "褚體"] },
+  { "id": "zhiyong",       "name": "智永",   "dynasty": "隋",   "aliases": ["永禪師", "智永禪師"] },
+  { "id": "wang-xizhi",    "name": "王羲之", "dynasty": "東晉", "aliases": ["王右軍", "書聖", "逸少"] },
+  { "id": "huairen",       "name": "懷仁",   "dynasty": "唐",   "aliases": ["釋懷仁"] },
+  { "id": "su-shi",        "name": "蘇軾",   "dynasty": "北宋", "aliases": ["蘇東坡", "東坡", "子瞻"] },
+  { "id": "mi-fu",         "name": "米芾",   "dynasty": "北宋", "aliases": ["米南宮", "米元章", "米襄陽", "米顛"] }
+]

@@ -2,8 +2,9 @@
   {
     "id": "jiuchenggong", "title": "九成宮醴泉銘", "aliases": ["九成宮"],
     "author": "ouyang-xun", "year": 632, "form": "碑", "scripts": ["kai"],
-    "approxChars": 1100, "difficulty": 1, "phase": 1, "status": "todo",
-    "sourceHints": ["Wikimedia Commons"], "notes": "流程試點"
+    "edition": "海內第一唐拓本（日本國立國會圖書館藏 NDL1145008）",
+    "approxChars": 1100, "difficulty": 1, "phase": 1, "status": "done",
+    "sourceHints": ["Wikimedia Commons"], "notes": "流程試點；1,057 字已匯出（隱藏 51 個白斑剝蝕字）"
   },
   {
     "id": "yanqinli", "title": "顏勤禮碑", "aliases": ["勤禮碑"],

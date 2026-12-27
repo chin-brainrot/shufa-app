@@ -3,3 +3,4 @@ Pillow>=10.0
 numpy>=1.26
 requests>=2.31
 opencc-python-reimplemented>=0.1.7
+pymupdf>=1.24

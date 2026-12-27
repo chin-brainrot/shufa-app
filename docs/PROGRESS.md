@@ -2,8 +2,8 @@
 
 ## 目前狀態
 
-- **已完成階段**：0（建立專案）
-- **下一步**：階段 1，用《九成宮醴泉銘》把資料流程跑通
+- **已完成階段**：0（建立專案）、1（跑通資料流程：《九成宮醴泉銘》）
+- **下一步**：階段 2，建立 App 第一版（字帖搜尋、單字搜尋、異體字通查、字帖閱讀器）並部署到 GitHub Pages
 
 ## 階段紀錄
 
@@ -18,16 +18,33 @@
 - 注意：`gh` 和 `git push` 需要在 sandbox 外執行（讀取 keyring 和網絡）
 - GitHub Pages 未啟用，在階段 2 部署時才設定（預計網址 https://chin-brainrot.github.io/shufa-app/）
 
-## 階段 1 待辦（給下一個對話）
+### 階段 1：跑通資料流程 — 《九成宮醴泉銘》（2026-12-27）
 
-1. 在 Wikimedia Commons 找《九成宮醴泉銘》清晰完整的拓本，下載到 `pipeline/raw/jiuchenggong/`，記錄來源
-2. 在維基文庫取得釋文，整理成 `pipeline/work/jiuchenggong/text.txt`（只保留碑文本身的字，順序與拓本一致）
-3. 寫 `pipeline/scripts/segment.py`：拓本反白 → 二值化 → 直行投影切欄（由右至左）→ 欄內按字切
-4. 寫 `pipeline/scripts/align.py`：把切字框按順序對應釋文，字數不符時報告
-5. 寫 `pipeline/scripts/sheets.py`：輸出對照表
-6. Agent 逐張看對照表，把錯的序號寫進 `review.json`
-7. 寫 `pipeline/scripts/export.py`：輸出 `web/public/data/`（格式見 `DATA_FORMAT.md`），並產生 `variants.json`
-8. 更新 `catalog.json` 狀態和本檔案
+- **來源**：Wikimedia Commons `File:NDL1145008 九成宮醴泉銘 - 海内第一唐拓本.pdf`（Public domain，日本國立國會圖書館藏）
+- **釋文**：維基文庫《九成宮醴泉碑銘》並對照原拓本修正 1 處異文（「東觀漢記」非「紀」）與 1 處脫字（「出京師」無「於」字，並補回「眀聖」前闕格），共 1,108 字（含 44 個闕格 / 換行空格，合共 48 頁 × 3 欄 × 8 行 = 1,152 格）
+- **Pipeline 腳本**（均在 `pipeline/scripts/`）：
+  - `extract_pdf_halves.py`：從雙頁 PDF 裁切拓本半頁（共 48 頁，692–757 × 1930–2003 px）
+  - `segment.py`：拓本白字投影切欄（由右至左 3 欄 × 8 行），產出 `boxes.json`
+  - `align.py`：支援 `--use-slots` 逐格對齊 `text_slots.txt`，產出 `aligned.json`
+  - `sheets.py`：每張 80 字產生 14 張對照表（`sheet-001.png`–`sheet-014.png`）
+  - `export.py`：輸出 `web/public/data/`，並以 OpenCC + 碑刻異體表產生 `variants.json`
+- **新增套件**：`pymupdf>=1.24`（已加入 `pipeline/requirements.txt`）
+- **檢查結果**：逐張檢查全部 14 張對照表，隱藏 51 個白斑剝蝕 / 印章遮蔽的字，寫入 `pipeline/work/jiuchenggong/review.json`
+- **輸出統計**（`web/public/data/`，總大小 9.5 MB）：
+  - `works`: 1 本（`jiuchenggong`）
+  - `glyphs`: 1,057 個可搜尋單字（另有 51 個標記 `hidden: true` 保留於閱讀器序列）
+  - `chars`: 614 個不重複字元（`chars/{CODE}.json`）
+  - `variants.json`: 225 組繁簡／異體對照
+  - `pages`: 48 張 WebP（2.7 MB），`glyphs/`: 1,108 張 WebP（4.4 MB）
+
+## 階段 2 待辦（給下一個對話）
+
+1. 在 `web/` 初始化 Vite + Preact + TypeScript 專案（含 `vite-plugin-pwa`）
+2. 實作核心頁面與功能：
+   - 字帖搜尋（按人名、別名、字帖名）
+   - 單字搜尋（按書體分組，支援 `variants.json` 繁簡異體通查）
+   - 字帖閱讀器（整頁圖縮放，點字框顯示釋文與單字放大）
+3. 設定 GitHub Pages 並部署，在手機測試
 
 ## 已知問題 / 待決定
 

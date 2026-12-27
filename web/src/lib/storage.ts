@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ScriptCode } from '../types';
+import { warmGlyphCache } from './offline';
 
 /** 收藏 / 練字清單中的一個單字（以字帖 + 序號識別） */
 export interface SavedGlyph {
@@ -18,6 +19,7 @@ const KEYS: Record<ListName, string> = {
   practice: 'shufa.practice.v1',
 };
 
+const RECENT_KEY = 'shufa.recent.v1';
 const EVENT = 'shufa-storage';
 
 export function glyphKey(g: { work: string; seq: number }): string {
@@ -62,19 +64,7 @@ export function toggleInList(name: ListName, g: Omit<SavedGlyph, 't'>): boolean 
   list.unshift({ ...g, t: Date.now() });
   writeList(name, list);
   // 靜默快取單字圖，讓收藏與練字清單支援離線瀏覽
-  if (typeof window !== 'undefined' && 'caches' in window) {
-    const padded = String(g.seq).padStart(4, '0');
-    const url = `${import.meta.env.BASE_URL}data/glyphs/${g.work}/${padded}.webp`;
-    caches
-      .open('shufa-images')
-      .then((cache) =>
-        cache.match(url).then((hit) => {
-          if (hit) return;
-          return fetch(url).then((res) => (res.ok ? cache.put(url, res) : undefined));
-        }),
-      )
-      .catch(() => undefined);
-  }
+  void warmGlyphCache(g.work, g.seq);
   return true;
 }
 
@@ -104,4 +94,35 @@ export function useList(name: ListName): SavedGlyph[] {
     };
   }, [name]);
   return list;
+}
+
+export function readRecentChars(): string[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordRecentChar(ch: string, max = 12): string[] {
+  const trimmed = ch.trim();
+  if (!trimmed) return readRecentChars();
+  const next = [trimmed, ...readRecentChars().filter((x) => x !== trimmed)].slice(0, max);
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  return next;
+}
+
+export function clearRecentChars(): void {
+  try {
+    window.localStorage.removeItem(RECENT_KEY);
+  } catch {
+    /* ignore */
+  }
 }

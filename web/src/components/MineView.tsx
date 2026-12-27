@@ -22,6 +22,7 @@ import {
 } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { clearList, removeFromList, useList, type ListName, type SavedGlyph } from '../lib/storage';
+import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type Work } from '../types';
 import { GlyphModal } from './GlyphModal';
 
@@ -196,7 +197,7 @@ function OfflinePanel({ data }: { data: AppData }) {
   const [usage, setUsage] = useState<StorageUsageInfo | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [progress, setProgress] = useState<CacheProgress | null>(null);
-  const [toast, setToast] = useState('');
+  const { toast, showToast } = useToast(2400);
   const abortRef = useRef<AbortController | null>(null);
 
   const supported = isCacheSupported();
@@ -212,11 +213,6 @@ function OfflinePanel({ data }: { data: AppData }) {
       abortRef.current?.abort();
     };
   }, [offlineWorks]);
-
-  function showToast(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(''), 2400);
-  }
 
   async function handleCacheWork(work: Work) {
     if (activeId) return;
@@ -404,12 +400,7 @@ function OfflinePanel({ data }: { data: AppData }) {
 
 function ReportsPanel({ data }: { data: AppData }) {
   const reports = useReports();
-  const [toast, setToast] = useState('');
-
-  function showToast(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(''), 2200);
-  }
+  const { toast, showToast } = useToast(2200);
 
   function exportJson() {
     const payload = buildReportsExport(data.meta.version);

@@ -4,6 +4,7 @@ import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { toggleInList, useList } from '../lib/storage';
+import { useModalBehavior } from '../lib/useModal';
 import { SCRIPT_LABELS, type Author, type ScriptCode, type Work } from '../types';
 import { GridOverlay, type GridMode } from './GridOverlay';
 import { ReportSheet } from './ReportSheet';
@@ -46,6 +47,8 @@ export function GlyphModal({
   const [showReport, setShowReport] = useState(false);
   const imgUrl = glyphImageUrl(work.id, seq);
   const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl);
+
+  useModalBehavior(onClose, !showReport);
 
   return (
     <div

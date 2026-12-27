@@ -74,6 +74,9 @@ export function loadAppData(): Promise<AppData> {
       }
 
       return { meta, authors, authorMap, works, workMap, variantMap };
+    }).catch((err) => {
+      appDataPromise = null;
+      throw err;
     });
   }
   return appDataPromise;

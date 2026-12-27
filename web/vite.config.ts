@@ -66,8 +66,8 @@ export default defineConfig({
             options: {
               cacheName: 'shufa-data-json',
               expiration: {
-                maxEntries: 500,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
+                maxEntries: 4000,
+                maxAgeSeconds: 60 * 60 * 24 * 60,
               },
             },
           },
@@ -77,8 +77,8 @@ export default defineConfig({
             options: {
               cacheName: 'shufa-images',
               expiration: {
-                maxEntries: 1500,
-                maxAgeSeconds: 60 * 60 * 24 * 60,
+                maxEntries: 30000,
+                maxAgeSeconds: 60 * 60 * 24 * 180,
               },
             },
           },

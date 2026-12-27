@@ -22,10 +22,15 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  useEffect(() => {
+  function fetchData() {
+    setError(null);
     loadAppData()
       .then(setData)
       .catch((err) => setError(err instanceof Error ? err.message : String(err)));
+  }
+
+  useEffect(() => {
+    fetchData();
   }, []);
 
   const isCharTab = route.name === 'home' || route.name === 'char';
@@ -84,7 +89,10 @@ export function App() {
         <main class="main">
           <div class="state-box">
             <h3>資料載入失敗</h3>
-            <p>{error}</p>
+            <p style={{ marginBottom: '14px' }}>{error}</p>
+            <button type="button" class="btn-primary btn-seal" onClick={fetchData}>
+              重新載入
+            </button>
           </div>
         </main>
       ) : !data ? (

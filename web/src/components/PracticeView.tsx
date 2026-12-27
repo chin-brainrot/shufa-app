@@ -4,6 +4,7 @@ import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { toggleInList, useList, type SavedGlyph } from '../lib/storage';
+import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData } from '../types';
 import { CompareControls, CompareOverlayLayer, useComparePhoto } from './CompareOverlay';
 import { GridOverlay, type GridMode } from './GridOverlay';
@@ -43,22 +44,21 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
   const [wakeState, setWakeState] = useState<'on' | 'off' | 'unsupported'>('off');
   const [compareMode, setCompareMode] = useState(initialCompare);
   const [showReport, setShowReport] = useState(false);
-  const [toast, setToast] = useState('');
+  const { toast, showToast } = useToast(2000);
   const compare = useComparePhoto();
   const touchX = useRef<number | null>(null);
   const imgUrl = glyphImageUrl(workId, seq);
   const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl);
 
-  function showToast(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(''), 2000);
-  }
-
   const work = data.workMap.get(workId);
   const author = work ? data.authorMap.get(work.author) : undefined;
 
   useEffect(() => {
-    window.localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    try {
+      window.localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    } catch {
+      /* 儲存空間不足或隱私模式停用時忽略 */
+    }
   }, [prefs]);
 
   useEffect(() => {
@@ -129,15 +129,23 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
     else navigate({ name: 'mine', tab: src });
   }
 
+  const goRef = useRef(go);
+  goRef.current = go;
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
   useEffect(() => {
+    if (showReport) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
-      else if (e.key === 'Escape') close();
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goRef.current(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goRef.current(-1);
+      else if (e.key === 'Escape') closeRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [showReport]);
 
   const inFav = useMemo(
     () => favorites.some((x) => x.work === workId && x.seq === seq),

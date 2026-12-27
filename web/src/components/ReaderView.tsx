@@ -3,6 +3,8 @@ import { glyphImageUrl, loadWorkGlyphs, pageImageUrl } from '../lib/data';
 import { cacheWorkOffline, useOfflineWorks, type CacheProgress } from '../lib/offline';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
+import { toggleInList, useList } from '../lib/storage';
+import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type ReaderGlyph } from '../types';
 import { ReportSheet } from './ReportSheet';
 
@@ -14,6 +16,8 @@ interface ReaderViewProps {
 }
 
 const ZOOM_STEPS = [0.6, 0.8, 1, 1.25, 1.5, 2, 2.5];
+const MIN_ZOOM = ZOOM_STEPS[0];
+const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1];
 
 export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) {
   const work = data.workMap.get(workId);
@@ -26,9 +30,11 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
   const [selectedSeq, setSelectedSeq] = useState<number | null>(initialSeq ?? null);
   const [showReport, setShowReport] = useState(false);
   const [cacheProgress, setCacheProgress] = useState<CacheProgress | null>(null);
-  const [toast, setToast] = useState('');
+  const { toast, showToast } = useToast(2200);
   const reports = useReports();
   const offlineWorks = useOfflineWorks();
+  const favorites = useList('favorites');
+  const practice = useList('practice');
 
   const reportedSeqSet = useMemo(() => {
     const set = new Set<number>();
@@ -40,12 +46,8 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
 
   const isCached = Boolean(work && offlineWorks[work.id]?.version === data.meta.version);
 
-  function showToast(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(''), 2200);
-  }
-
   const canvasRef = useRef<HTMLDivElement>(null);
+  const pinchRef = useRef<{ dist: number; startZoom: number } | null>(null);
 
   const totalPages = work?.pages.length ?? 0;
   const currentPage = Math.max(1, Math.min(page, totalPages || 1));
@@ -55,6 +57,7 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
     if (!work) return;
     let cancelled = false;
     setError(null);
+    setAllGlyphs(null);
     loadWorkGlyphs(work.id)
       .then((file) => {
         if (!cancelled) setAllGlyphs(file.glyphs);
@@ -83,12 +86,37 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
     [pageGlyphs, selectedSeq],
   );
 
+  const inFav = Boolean(
+    selectedGlyph && favorites.some((x) => x.work === workId && x.seq === selectedGlyph.seq),
+  );
+  const inPlan = Boolean(
+    selectedGlyph && practice.some((x) => x.work === workId && x.seq === selectedGlyph.seq),
+  );
+
   // Scroll canvas to top when changing page
   useEffect(() => {
     if (canvasRef.current) {
       canvasRef.current.scrollTo({ top: 0, left: 0 });
     }
   }, [currentPage]);
+
+  // Keyboard navigation: Left/Right for pages, Escape to close inspector
+  useEffect(() => {
+    if (!work || showReport) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft' && currentPage > 1) {
+        goToPage(currentPage - 1);
+      } else if (e.key === 'ArrowRight' && currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      } else if (e.key === 'Escape' && selectedSeq !== null) {
+        setSelectedSeq(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [work?.id, currentPage, totalPages, selectedSeq, showReport]);
 
   if (!work || !pageInfo) {
     return (
@@ -113,10 +141,36 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
   function stepZoom(dir: -1 | 1) {
     if (dir === 1) {
       const next = ZOOM_STEPS.find((z) => z > zoom + 0.01);
-      setZoom(next ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]);
+      setZoom(next ?? MAX_ZOOM);
     } else {
       const prev = [...ZOOM_STEPS].reverse().find((z) => z < zoom - 0.01);
-      setZoom(prev ?? ZOOM_STEPS[0]);
+      setZoom(prev ?? MIN_ZOOM);
+    }
+  }
+
+  function onTouchStart(e: TouchEvent) {
+    if (e.touches.length === 2) {
+      const [a, b] = [e.touches[0], e.touches[1]];
+      pinchRef.current = {
+        dist: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+        startZoom: zoom,
+      };
+    }
+  }
+
+  function onTouchMove(e: TouchEvent) {
+    if (e.touches.length === 2 && pinchRef.current) {
+      e.preventDefault();
+      const [a, b] = [e.touches[0], e.touches[1]];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, pinchRef.current.startZoom * (d / pinchRef.current.dist)));
+      setZoom(Number(next.toFixed(2)));
+    }
+  }
+
+  function onTouchEnd(e: TouchEvent) {
+    if (e.touches.length < 2) {
+      pinchRef.current = null;
     }
   }
 
@@ -219,7 +273,7 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
           <button
             type="button"
             class="reader-btn"
-            disabled={zoom <= ZOOM_STEPS[0]}
+            disabled={zoom <= MIN_ZOOM}
             onClick={() => stepZoom(-1)}
             aria-label="縮小"
           >
@@ -236,7 +290,7 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
           <button
             type="button"
             class="reader-btn"
-            disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
+            disabled={zoom >= MAX_ZOOM}
             onClick={() => stepZoom(1)}
             aria-label="放大"
           >
@@ -246,7 +300,14 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
       </div>
 
       <div class="reader-body">
-        <div class="reader-canvas" ref={canvasRef}>
+        <div
+          class="reader-canvas"
+          ref={canvasRef}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchEnd}
+        >
           {error ? (
             <div class="state-box" style={{ maxWidth: '400px', margin: '40px auto' }}>
               <h3>載入失敗</h3>
@@ -318,6 +379,51 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                   你已回報此字（本機搜尋已隱藏）
                 </div>
               )}
+              <div class="inspector-actions-save">
+                <button
+                  type="button"
+                  class={`chip ${inFav ? 'active' : ''}`}
+                  onClick={() => {
+                    const added = toggleInList('favorites', {
+                      char: selectedGlyph.char,
+                      work: work.id,
+                      seq: selectedGlyph.seq,
+                      page: selectedGlyph.page,
+                      script: selectedGlyph.script,
+                    });
+                    showToast(added ? '已加入收藏' : '已取消收藏');
+                  }}
+                >
+                  {inFav ? '♥ 已收藏' : '♡ 收藏'}
+                </button>
+                <button
+                  type="button"
+                  class={`chip ${inPlan ? 'active' : ''}`}
+                  onClick={() => {
+                    const added = toggleInList('practice', {
+                      char: selectedGlyph.char,
+                      work: work.id,
+                      seq: selectedGlyph.seq,
+                      page: selectedGlyph.page,
+                      script: selectedGlyph.script,
+                    });
+                    showToast(added ? '已加入練字清單' : '已移出練字清單');
+                  }}
+                >
+                  {inPlan ? '✓ 練字' : '＋ 練字'}
+                </button>
+                {!selectedGlyph.hidden && (
+                  <button
+                    type="button"
+                    class="chip"
+                    onClick={() =>
+                      navigate({ name: 'practice', workId: work.id, seq: selectedGlyph.seq, src: 'work' })
+                    }
+                  >
+                    ✎ 臨帖
+                  </button>
+                )}
+              </div>
               <div class="inspector-actions">
                 <button
                   type="button"

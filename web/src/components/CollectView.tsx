@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { glyphImageUrl, isCjkChar, searchChar } from '../lib/data';
+import { computeInkOffset } from '../lib/inkCenter';
 import { navigate } from '../lib/router';
+import { glyphKey } from '../lib/storage';
+import { useModalBehavior } from '../lib/useModal';
+import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type CharGlyphEntry, type ScriptCode } from '../types';
 
 type Cand = CharGlyphEntry & { char: string };
@@ -21,8 +25,31 @@ interface Cell {
   allCands: Cand[]; // 所有書體之可替換選項（依優先順序排序）
 }
 
-function glyphKey(g: Cand): string {
-  return `${g.work}:${g.seq}`;
+function isLightGlyphBackground(img: HTMLImageElement): boolean {
+  try {
+    const w = Math.min(32, img.naturalWidth);
+    const h = Math.min(32, img.naturalHeight);
+    if (!w || !h) return false;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return false;
+    ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let sum = 0;
+    let cnt = 0;
+    for (let x = 0; x < w; x++) {
+      for (const y of [0, h - 1]) {
+        const p = (y * w + x) * 4;
+        sum += 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+        cnt++;
+      }
+    }
+    return cnt > 0 && sum / cnt >= 128;
+  } catch {
+    return false;
+  }
 }
 
 export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
@@ -37,7 +64,14 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
   const [pickerKey, setPickerKey] = useState<string | null>(null);
   const [pickerScript, setPickerScript] = useState<ScriptFilter>('all');
   const [exporting, setExporting] = useState(false);
-  const [toast, setToast] = useState('');
+  const { toast, showToast } = useToast(2200);
+
+  useModalBehavior(() => setPickerKey(null), Boolean(pickerKey));
+
+  useEffect(() => {
+    setText(initialQuery);
+    setCommitted(initialQuery);
+  }, [initialQuery]);
 
   const lines = useMemo(
     () =>
@@ -174,11 +208,6 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
     navigate({ name: 'collect', query: q || undefined }, true);
   }
 
-  function showToast(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(''), 2200);
-  }
-
   async function exportImage() {
     const rows = cells.filter((l) => l.length > 0);
     if (rows.length === 0) return;
@@ -232,15 +261,25 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                 ctx.fillText(c.char, x + cell / 2, y + cell / 2);
                 return;
               }
-              ctx.fillStyle = '#171513';
+              const src = glyphImageUrl(g.work, g.seq);
+              const img = await loadImg(src);
+              const lightBg = img ? isLightGlyphBackground(img) : data.workMap.get(g.work)?.form === '墨跡';
+              ctx.fillStyle = lightBg ? '#f6f1e7' : '#171513';
               ctx.fillRect(x, y, cell, cell);
-              const img = await loadImg(glyphImageUrl(g.work, g.seq));
               if (!img) return;
+              const offset = computeInkOffset(img, src);
               const box = cell * 0.9;
               const s = Math.min(box / img.width, box / img.height);
               const w = img.width * s;
               const h = img.height * s;
-              ctx.drawImage(img, x + (cell - w) / 2, y + (cell - h) / 2, w, h);
+              const dx = (offset.tx / 100) * box;
+              const dy = (offset.ty / 100) * box;
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(x, y, cell, cell);
+              ctx.clip();
+              ctx.drawImage(img, x + (cell - w) / 2 + dx, y + (cell - h) / 2 + dy, w, h);
+              ctx.restore();
             })(),
           );
         });

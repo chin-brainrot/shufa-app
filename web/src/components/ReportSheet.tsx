@@ -5,6 +5,7 @@ import {
   unreportGlyph,
   type ReportReason,
 } from '../lib/reports';
+import { useModalBehavior } from '../lib/useModal';
 import type { ScriptCode } from '../types';
 
 interface ReportSheetProps {
@@ -34,6 +35,8 @@ export function ReportSheet({
 }: ReportSheetProps) {
   const [reason, setReason] = useState<ReportReason>('wrong_char');
   const [note, setNote] = useState('');
+
+  useModalBehavior(onCancel, true);
 
   function handleSubmit(e: Event) {
     e.preventDefault();

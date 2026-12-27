@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { searchWorks } from '../lib/data';
 import { SCRIPT_LABELS, SCRIPT_ORDER, type AppData, type ScriptCode } from '../types';
 import { WorkCard } from './WorkCard';
@@ -11,6 +11,10 @@ interface WorksViewProps {
 export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [scriptFilter, setScriptFilter] = useState<ScriptCode | 'all'>('all');
+
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
 
   const availableScripts = useMemo(() => {
     const set = new Set<ScriptCode>();

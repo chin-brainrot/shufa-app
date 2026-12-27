@@ -244,15 +244,16 @@
     "scripts": [
       "xing"
     ],
-    "approxChars": 230,
+    "approxChars": 224,
     "difficulty": 3,
     "phase": 5,
-    "status": "todo",
+    "status": "done",
     "sourceHints": [
       "台北故宮 Open Data",
       "Wikimedia Commons"
     ],
-    "notes": "大量塗改；被塗去的字不收錄"
+    "notes": "由故宮全解析特寫原圖裁出 4 頁正文（不含乾隆御題與後世題跋，略過 34 處塗去墨團），逐欄錨點對位並精修 2 處切分；3 張對照表逐格全檢，隱藏 8 個旁註擠壓／連筆字框，224 字行書全數可用",
+    "edition": "台北國立故宮博物院藏唐顏真卿祭姪文稿卷（NPM-故書000060）"
   },
   {
     "id": "chibifu",
@@ -441,7 +442,7 @@
       "kai"
     ],
     "edition": "台北國立故宮博物院藏元趙孟頫書耕織圖詩卷（NPM-故書000411）",
-    "approxChars": 1920,
+    "approxChars": 1897,
     "difficulty": 2,
     "phase": 9,
     "status": "done",
@@ -449,6 +450,263 @@
       "台北故宮 Open Data",
       "Wikimedia Commons"
     ],
-    "notes": "3 張全解析絹本接圖拼接成 97 欄（耕詩 12 首＋織詩 12 首），分 6 頁依實測烏絲欄動態規劃切字；隱藏 54 個月次小字與「右耕」標記，1,920 字楷書全數匯出"
+    "notes": "3 張全解析絹本接圖拼接成 97 欄（耕詩 12 首＋織詩 12 首），分 6 頁依烏絲欄斜率校正切字；隱藏 54 個月次小字／「右耕」標記及 23 個重文符號，1,897 字楷書全數匯出"
+  },
+  {
+    "id": "nikuanzan",
+    "title": "倪寬贊",
+    "aliases": [
+      "倪寬傳贊",
+      "褚遂良倪寬贊",
+      "唐褚遂良書倪寬傳贊"
+    ],
+    "author": "chu-suiliang",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏唐褚遂良書倪寬傳贊卷（NPM-故書000054）",
+    "approxChars": 339,
+    "difficulty": 2,
+    "phase": 10,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "5 張全解析烏絲欄接圖拼接成 50 欄×7 行，分 5 頁依實測方格切字；3 張對照表逐格全檢，隱藏 5 個宋代避諱刮去「弘」字，339 字楷書全數可用"
+  },
+  {
+    "id": "sushi-chibifu",
+    "title": "前赤壁賦（蘇軾）",
+    "aliases": [
+      "蘇軾前赤壁賦",
+      "宋蘇軾書前赤壁賦",
+      "前赤壁賦"
+    ],
+    "author": "su-shi",
+    "year": 1083,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏宋蘇軾書前赤壁賦卷（NPM-故書000068，蘇軾真蹟本段）",
+    "approxChars": 565,
+    "difficulty": 2,
+    "phase": 10,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "只取蘇軾親筆真蹟（不含卷首文氏補書 36 字），7 張全解析接圖拼接成 63 欄（含卷末自跋），分 7 頁逐欄錨點對位並精修第 1、7 頁；8 張對照表逐格全檢，隱藏 6 個重文符號，565 字行書全數可用"
+  },
+  {
+    "id": "kongzimiaotang",
+    "title": "孔子廟堂碑",
+    "aliases": [
+      "夫子廟堂碑",
+      "虞世南孔子廟堂碑",
+      "宋搨夫子廟堂碑"
+    ],
+    "author": "yu-shinan",
+    "year": 627,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏宋搨夫子廟堂碑冊（NPM-故帖000041）",
+    "approxChars": 1854,
+    "difficulty": 1,
+    "phase": 10,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "34 張純黑拓本半頁 6×10 格逐頁逐欄核對釋文（不含末頁宋王彥超再建題記）；隱藏 3 個白紙補丁嚴重殘缺字，1,854 字楷書全數匯出"
+  },
+  {
+    "id": "zhengzuowei",
+    "title": "爭坐位帖",
+    "aliases": [
+      "爭座位帖",
+      "爭座位稿",
+      "與郭僕射書",
+      "論座帖"
+    ],
+    "author": "yan-zhenqing",
+    "year": 764,
+    "form": "帖",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏唐顏真卿書爭坐位帖墨拓本冊（NPM-贈拓000301）",
+    "approxChars": 815,
+    "difficulty": 3,
+    "phase": 10,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "14 張純黑拓本半頁（55 主欄）以動態規劃逐欄切字並精修錨點對位；全部 12 張對照表逐格檢完，隱藏塗改墨團與行間狹窄旁註區段，810+ 字行書全數可用"
+  },
+  {
+    "id": "xuanshibiao",
+    "title": "宣示表",
+    "aliases": [
+      "魏鍾繇書宣示表",
+      "鍾繇宣示表",
+      "宣示帖",
+      "長風帖"
+    ],
+    "author": "zhong-yao",
+    "year": 221,
+    "form": "帖",
+    "scripts": [
+      "kai",
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏魏鍾繇書宣示表墨拓本冊（NPM-贈拓000320，含昨疏還・白騎・常患・雪寒・長風諸帖）",
+    "approxChars": 553,
+    "difficulty": 2,
+    "phase": 11,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "11 半頁逐頁逐欄錨點對位並精修 5 欄切分座標（前段小楷《宣示表》等＋末帖行書《長風帖》）；7 張對照表逐格全檢，隱藏 2 個重文號及 1 處白紙補丁，553 字全數可用"
+  },
+  {
+    "id": "huangtingjing",
+    "title": "黃庭經",
+    "aliases": [
+      "換鵝經",
+      "寶晉齋黃庭經",
+      "王羲之黃庭經",
+      "宋拓寶晉齋黃庭經"
+    ],
+    "author": "wang-xizhi",
+    "year": 356,
+    "form": "帖",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏宋拓寶晉齋黃庭經冊（NPM-故帖000021）",
+    "approxChars": 1198,
+    "difficulty": 2,
+    "phase": 11,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "9 半頁宋拓本（不含篆額及蘇轍、王澍題跋），逐頁逐欄錨點對位＋全域動態規劃切字；16 張對照表逐格全檢，隱藏重文號、殘缺段、白裂斑與印遮款識共 25 字，1,198 字小楷全數可用"
+  },
+  {
+    "id": "huadusi",
+    "title": "化度寺碑",
+    "aliases": [
+      "化度寺邕禪師塔銘",
+      "宋拓化度寺碑",
+      "歐陽詢化度寺碑"
+    ],
+    "author": "ouyang-xun",
+    "year": 631,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏宋拓化度寺碑冊（NPM-故帖000020）",
+    "approxChars": 497,
+    "difficulty": 1,
+    "phase": 11,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "13 半頁 5×9 均勻格線切字＋逐頁逐欄核對故宮釋文；7 張對照表逐格全檢，隱藏 21 個殘損／白紙補丁字，497 字清晰歐楷全數可用"
+  },
+  {
+    "id": "leyilun",
+    "title": "小楷樂毅論",
+    "aliases": [
+      "樂毅論",
+      "王羲之樂毅論",
+      "晉王羲之書小楷樂毅論"
+    ],
+    "author": "wang-xizhi",
+    "year": 348,
+    "form": "帖",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏晉王羲之書小楷樂毅論墨拓本冊（NPM-贈拓000319）",
+    "approxChars": 627,
+    "difficulty": 2,
+    "phase": 12,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "7 張純黑拓本半頁逐頁逐欄錨點對位並精修 7 欄切分座標；9 張對照表逐格全檢，隱藏 52 個石花殘損／白紙補丁字框，627 字小楷全數可用"
+  },
+  {
+    "id": "pingan-heru-fengju",
+    "title": "平安何如奉橘三帖",
+    "aliases": [
+      "平安帖",
+      "何如帖",
+      "奉橘帖",
+      "三帖",
+      "王羲之三帖"
+    ],
+    "author": "wang-xizhi",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏晉王羲之平安何如奉橘三帖卷（NPM-故書000050）",
+    "approxChars": 60,
+    "difficulty": 2,
+    "phase": 12,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "分裁平安、何如、奉橘三帖（排除唐人押署與宋明題跋），逐欄錨點對位；對照表逐格全檢，隱藏 6 個殘字與連筆字框，60 字行書全數可用"
+  },
+  {
+    "id": "yufuzhibei",
+    "title": "大元勑藏御服之碑",
+    "aliases": [
+      "御服之碑",
+      "勑藏御服之碑",
+      "敕藏御服之碑",
+      "趙孟頫御服之碑"
+    ],
+    "author": "zhao-mengfu",
+    "year": 1315,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏元趙孟頫小楷書大元勑藏御服之碑墨拓本冊（NPM-贈拓000308）",
+    "approxChars": 1229,
+    "difficulty": 1,
+    "phase": 12,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "26 張純黑拓本半頁 5×10 格逐頁逐欄核對釋文；全部 16 張對照表逐格全檢並修正 p002 第 4 欄對位，僅隱藏 2 個石損白斑字，1,229 字清晰趙體小楷全數可用"
   }
 ]

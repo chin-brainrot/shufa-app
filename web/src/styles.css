@@ -1903,3 +1903,43 @@ button {
   color: var(--ink-secondary);
   margin-top: 2px;
 }
+
+/* 閱讀器側欄快捷按鈕 */
+.inspector-actions-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.inspector-actions-save .chip {
+  height: 30px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+/* 鍵盤無障礙焦點提示 */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+.search-input:focus-visible,
+.report-note-input:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

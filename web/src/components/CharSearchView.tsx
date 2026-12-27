@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { glyphImageUrl, searchChar, splitChars } from '../lib/data';
+import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
+import { clearRecentChars, readRecentChars, recordRecentChar } from '../lib/storage';
 import type { AppData, CharSearchResult, ScriptCode } from '../types';
 import { GlyphModal } from './GlyphModal';
 import { WorkCard } from './WorkCard';
@@ -25,11 +27,33 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
   const [result, setResult] = useState<CharSearchResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<SelectedItem | null>(null);
+  const [authorFilter, setAuthorFilter] = useState<string>('all');
+  const [recentChars, setRecentChars] = useState<string[]>(() => readRecentChars());
+  const reports = useReports();
 
   const inputChars = splitChars(input);
 
+  // Sync input when initialChar changes externally, but keep multi-char input when clicking its chips
   useEffect(() => {
-    setInput(initialChar);
+    if (!initialChar) {
+      setInput('');
+      setResult(null);
+      setAuthorFilter('all');
+      return;
+    }
+    setInput((prev) => {
+      const prevChars = splitChars(prev);
+      if (prevChars.length > 1 && prevChars.includes(initialChar)) {
+        return prev;
+      }
+      return initialChar;
+    });
+    setAuthorFilter('all');
+    setRecentChars(recordRecentChar(initialChar));
+  }, [initialChar]);
+
+  // Re-run search when initialChar, data, or local reports change
+  useEffect(() => {
     if (!initialChar) {
       setResult(null);
       return;
@@ -46,7 +70,45 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
     return () => {
       cancelled = true;
     };
-  }, [initialChar, data]);
+  }, [initialChar, data, reports]);
+
+  // Compute available authors in current result for secondary filtering
+  const authorCounts = useMemo(() => {
+    if (!result) return [];
+    const counts = new Map<string, number>();
+    for (const group of result.groups) {
+      for (const item of group.items) {
+        const authorId = data.workMap.get(item.work)?.author ?? item.work;
+        counts.set(authorId, (counts.get(authorId) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([id, count]) => ({
+        id,
+        name: data.authorMap.get(id)?.name ?? id,
+        count,
+      }))
+      .sort((a, b) => b.count - a.count);
+  }, [result, data]);
+
+  const filteredGroups = useMemo(() => {
+    if (!result) return [];
+    if (authorFilter === 'all') return result.groups;
+    return result.groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => {
+          const authorId = data.workMap.get(item.work)?.author ?? item.work;
+          return authorId === authorFilter;
+        }),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [result, authorFilter, data]);
+
+  const filteredTotal = useMemo(
+    () => filteredGroups.reduce((sum, g) => sum + g.items.length, 0),
+    [filteredGroups],
+  );
 
   function handleSubmit(e: Event) {
     e.preventDefault();
@@ -110,6 +172,32 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
             <p>
               輸入一個漢字，按書體列出歷代名家字帖中的單字。支援繁簡與碑刻異體字通查，點擊字帖即可縮放閱讀原拓並點字查釋文。
             </p>
+            {recentChars.length > 0 && (
+              <div class="chip-row" style={{ marginBottom: '10px' }}>
+                <span class="chip-label">最近查詢：</span>
+                {recentChars.map((ch) => (
+                  <button
+                    key={ch}
+                    type="button"
+                    class="chip char-chip"
+                    onClick={() => navigate({ name: 'char', char: ch })}
+                  >
+                    {ch}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  class="chip"
+                  style={{ fontSize: '12px', padding: '3px 9px' }}
+                  onClick={() => {
+                    clearRecentChars();
+                    setRecentChars([]);
+                  }}
+                >
+                  清除
+                </button>
+              </div>
+            )}
             <div class="chip-row" style={{ marginBottom: 0 }}>
               <span class="chip-label">試試看：</span>
               {SAMPLE_CHARS.map((ch) => (
@@ -181,11 +269,42 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
             </div>
           ) : (
             <>
+              {authorCounts.length > 1 && (
+                <div class="chip-row">
+                  <span class="chip-label">書家篩選：</span>
+                  <button
+                    type="button"
+                    class={`chip ${authorFilter === 'all' ? 'active' : ''}`}
+                    onClick={() => setAuthorFilter('all')}
+                  >
+                    全部 {result.total}
+                  </button>
+                  {authorCounts.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      class={`chip ${authorFilter === a.id ? 'active' : ''}`}
+                      onClick={() => setAuthorFilter(a.id)}
+                    >
+                      {a.name} {a.count}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div style={{ fontSize: '13px', color: 'var(--ink-secondary)', marginBottom: '8px' }}>
-                共找到 <strong>{result.total}</strong> 個「{result.query}」字
+                {authorFilter === 'all' ? (
+                  <>
+                    共找到 <strong>{result.total}</strong> 個「{result.query}」字
+                  </>
+                ) : (
+                  <>
+                    篩選顯示 <strong>{filteredTotal}</strong> / {result.total} 個「{result.query}」字
+                  </>
+                )}
               </div>
 
-              {result.groups.map((group) => (
+              {filteredGroups.map((group) => (
                 <section key={group.script}>
                   <div class="section-header">
                     <h2 class="section-title">

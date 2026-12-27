@@ -15,7 +15,7 @@ from PIL import Image
 def tighten_glyph_bbox(
     page_im: Image.Image,
     bbox: list[int],
-    form: str,
+    form: str = "",
     pad_ratio: float = 0.10,
 ) -> list[int]:
     """Recenter and tighten a glyph bbox around its actual strokes with symmetric padding.
@@ -23,6 +23,7 @@ def tighten_glyph_bbox(
     Eliminates lopsided empty margins, white paper border strips on rubbings,
     and stray edge fragments from neighboring characters without clipping strokes.
     """
+    del form  # Polarity is auto-detected from image pixels
     pw, ph = page_im.size
     x, y, w, h = bbox
     x = max(0, min(x, pw - 1))
@@ -161,7 +162,7 @@ EXTRA_VARIANT_GROUPS = [
     ["群", "羣"],
     ["禮", "礼"],
     ["明", "眀"],
-    ["於", "扵", "于", "於"],
+    ["於", "扵", "于"],
     ["因", "囙"],
     ["本", "夲"],
     ["恩", "㤙"],
@@ -185,7 +186,8 @@ EXTRA_VARIANT_GROUPS = [
     ["京", "亰"],
     ["土", "圡"],
     ["遊", "逰", "游"],
-    ["記", "紀", "记", "纪"],
+    ["記", "记"],
+    ["紀", "纪"],
     ["陰", "隂", "阴"],
     ["陽", "阳"],
     ["懷", "懐", "怀"],
@@ -222,7 +224,6 @@ EXTRA_VARIANT_GROUPS = [
     ["氣", "气"],
     ["畫", "画"],
     ["聲", "声"],
-    ["禮", "礼"],
     ["節", "节"],
     ["義", "义"],
     ["舊", "旧"],
@@ -270,7 +271,6 @@ EXTRA_VARIANT_GROUPS = [
     ["難", "难"],
     ["雲", "云"],
     ["靜", "静"],
-    ["非", "非"],
     ["風", "风"],
     ["飛", "飞"],
     ["養", "养"],
@@ -357,6 +357,89 @@ def build_variant_groups(used_chars: set[str]) -> list[list[str]]:
     return result
 
 
+def load_source_metadata(work_entry: dict, pipeline_dir: Path) -> dict | None:
+    work_id = work_entry["id"]
+    src_file = pipeline_dir / "raw" / work_id / "source.json"
+    if not src_file.exists():
+        return None
+    obj = json.loads(src_file.read_text(encoding="utf-8"))
+    if isinstance(obj, dict) and "work" not in obj:
+        obj = {"work": work_id, **obj}
+    return obj
+
+
+def load_existing_work_index(
+    work_entry: dict,
+    pipeline_dir: Path,
+    out_dir: Path,
+    existing_works_map: dict[str, dict],
+) -> tuple[dict, dict[str, list[dict]], dict | None] | None:
+    """Reuse already-exported WebP images and rebuild work summary & char index from disk."""
+    work_id = work_entry["id"]
+    glyphs_path = out_dir / "works" / work_id / "glyphs.json"
+    prev_summary = existing_works_map.get(work_id)
+    if not glyphs_path.exists() or not prev_summary:
+        return None
+
+    review_path = pipeline_dir / "work" / work_id / "review.json"
+    hidden_set = set(json.loads(review_path.read_text(encoding="utf-8")).get("hidden", []))
+
+    glyphs_data = json.loads(glyphs_path.read_text(encoding="utf-8"))
+    work_glyphs = glyphs_data.get("glyphs", [])
+    char_index: dict[str, list[dict]] = {}
+    cover_seq = None
+    changed = False
+
+    for entry in work_glyphs:
+        seq = entry["seq"]
+        is_hidden = seq in hidden_set
+        if is_hidden and not entry.get("hidden"):
+            entry["hidden"] = True
+            changed = True
+        elif not is_hidden and entry.get("hidden"):
+            entry.pop("hidden", None)
+            changed = True
+
+        if not is_hidden:
+            if cover_seq is None:
+                cover_seq = seq
+            char_index.setdefault(entry["char"], []).append(
+                {
+                    "id": f"{work_id}-{seq:04d}",
+                    "work": work_id,
+                    "script": entry["script"],
+                    "page": entry["page"],
+                    "seq": seq,
+                }
+            )
+
+    if changed:
+        glyphs_path.write_text(
+            json.dumps({"work": work_id, "glyphs": work_glyphs}, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+
+    visible_count = sum(1 for g in work_glyphs if not g.get("hidden"))
+    source_obj = load_source_metadata(work_entry, pipeline_dir)
+    edition = work_entry.get("edition") or (source_obj.get("edition") if source_obj else "")
+
+    work_summary = {
+        "id": work_id,
+        "title": work_entry["title"],
+        "aliases": work_entry.get("aliases", []),
+        "author": work_entry["author"],
+        "compiler": work_entry.get("compiler"),
+        "year": work_entry.get("year"),
+        "form": work_entry["form"],
+        "scripts": work_entry["scripts"],
+        "edition": edition,
+        "pages": prev_summary["pages"],
+        "glyphCount": visible_count,
+        "cover": f"glyphs/{work_id}/{(cover_seq or 1):04d}.webp",
+    }
+    return work_summary, char_index, source_obj
+
+
 def export_work(
     work_entry: dict,
     pipeline_dir: Path,
@@ -367,13 +450,6 @@ def export_work(
 ) -> tuple[dict, dict[str, list[dict]], dict | None]:
     work_id = work_entry["id"]
     form = work_entry.get("form", "碑")
-    is_rubbing = form in ("碑", "帖")
-
-    if page_max_edge is None:
-        page_max_edge = 1600 if is_rubbing else 1800
-    if glyph_max_edge is None:
-        glyph_max_edge = 240 if is_rubbing else 256
-    webp_quality = 74 if is_rubbing else 78
 
     raw_pages_dir = pipeline_dir / "raw" / work_id / "pages"
     work_dir = pipeline_dir / "work" / work_id
@@ -396,11 +472,28 @@ def export_work(
     page_scales: dict[int, float] = {}
     page_cache: dict[int, Image.Image] = {}
 
+    # Detect whether this work is a dark-background rubbing from page 1 pixels
+    first_src = raw_pages_dir / "p001.jpg"
+    if not first_src.exists():
+        first_src = raw_pages_dir / "p001.png"
+    first_im = Image.open(first_src).convert("RGB")
+    is_dark_rubbing = float(np.median(np.array(first_im.convert("L")))) < 128.0
+    use_grayscale = is_dark_rubbing or form in ("碑", "帖")
+
+    if page_max_edge is None:
+        page_max_edge = 1600 if is_dark_rubbing else 1800
+    if glyph_max_edge is None:
+        glyph_max_edge = 240 if is_dark_rubbing else 256
+    webp_quality = 74 if is_dark_rubbing else 78
+
     for pno in range(1, aligned["page_count"] + 1):
-        src = raw_pages_dir / f"p{pno:03d}.jpg"
-        if not src.exists():
-            src = raw_pages_dir / f"p{pno:03d}.png"
-        im = Image.open(src).convert("RGB")
+        if pno == 1:
+            im = first_im
+        else:
+            src = raw_pages_dir / f"p{pno:03d}.jpg"
+            if not src.exists():
+                src = raw_pages_dir / f"p{pno:03d}.png"
+            im = Image.open(src).convert("RGB")
         page_cache[pno] = im
 
         ow, oh = im.size
@@ -413,7 +506,7 @@ def export_work(
         else:
             nw, nh = ow, oh
             pim = im
-        if is_rubbing:
+        if use_grayscale:
             pim = pim.convert("L")
         pim.save(pages_out_dir / f"p{pno:03d}.webp", format="WEBP", quality=webp_quality, method=6)
         page_meta.append({"n": pno, "w": nw, "h": nh})
@@ -427,7 +520,7 @@ def export_work(
         pno = g["page"]
         raw_bbox = g["bbox"]
         if tighten:
-            x, y, w, h = tighten_glyph_bbox(page_cache[pno], raw_bbox, form)
+            x, y, w, h = tighten_glyph_bbox(page_cache[pno], raw_bbox)
         else:
             x, y, w, h = raw_bbox
         scale = page_scales[pno]
@@ -442,7 +535,7 @@ def export_work(
                 (int(round(cw * gscale)), int(round(ch * gscale))),
                 Image.Resampling.LANCZOS,
             )
-        if is_rubbing:
+        if use_grayscale:
             crop = crop.convert("L")
         crop.save(glyphs_out_dir / f"{seq:04d}.webp", format="WEBP", quality=webp_quality, method=6)
 
@@ -481,10 +574,7 @@ def export_work(
     )
 
     visible_count = sum(1 for g in work_glyphs if not g.get("hidden"))
-
-    # Source metadata
-    src_file = pipeline_dir / "raw" / work_id / "source.json"
-    source_obj = json.loads(src_file.read_text(encoding="utf-8")) if src_file.exists() else None
+    source_obj = load_source_metadata(work_entry, pipeline_dir)
     edition = work_entry.get("edition") or (source_obj.get("edition") if source_obj else "")
 
     work_summary = {
@@ -520,7 +610,12 @@ def main() -> None:
     parser.add_argument(
         "--work",
         action="append",
-        help="Work ID(s) to export; defaults to all works that have review.json",
+        help="Re-render WebP images only for these work ID(s) while preserving all other works in global indexes",
+    )
+    parser.add_argument(
+        "--index-only",
+        action="store_true",
+        help="Rebuild global JSON indexes (works/chars/variants/sources/meta) without re-encoding existing WebP images",
     )
     parser.add_argument(
         "--no-tighten",
@@ -536,24 +631,47 @@ def main() -> None:
     # Copy authors.json
     shutil.copy2(args.pipeline_dir / "authors.json", out_dir / "authors.json")
 
+    # Load previous works.json so incremental --work / --index-only runs preserve untouched works
+    existing_works_map: dict[str, dict] = {}
+    prev_works_path = out_dir / "works.json"
+    if prev_works_path.exists():
+        try:
+            for item in json.loads(prev_works_path.read_text(encoding="utf-8")):
+                if isinstance(item, dict) and "id" in item:
+                    existing_works_map[item["id"]] = item
+        except Exception:
+            existing_works_map = {}
+
     selected = set(args.work) if args.work else None
     works_summary = []
     merged_chars: dict[str, list[dict]] = {}
     sources = []
+    rendered_count = 0
+    reused_count = 0
 
     for entry in catalog:
         wid = entry["id"]
-        if selected is not None and wid not in selected:
-            continue
         review_path = args.pipeline_dir / "work" / wid / "review.json"
         if not review_path.exists():
             continue
-        ws, ci, src_obj = export_work(
-            entry,
-            args.pipeline_dir,
-            out_dir,
-            tighten=not args.no_tighten,
-        )
+
+        should_render = (not args.index_only) and (selected is None or wid in selected)
+        result = None
+        if not should_render:
+            result = load_existing_work_index(entry, args.pipeline_dir, out_dir, existing_works_map)
+            if result is not None:
+                reused_count += 1
+
+        if result is None:
+            result = export_work(
+                entry,
+                args.pipeline_dir,
+                out_dir,
+                tighten=not args.no_tighten,
+            )
+            rendered_count += 1
+
+        ws, ci, src_obj = result
         works_summary.append(ws)
         for ch, items in ci.items():
             merged_chars.setdefault(ch, []).extend(items)
@@ -611,7 +729,7 @@ def main() -> None:
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(
-        f"Exported {len(works_summary)} work(s): "
+        f"Exported {len(works_summary)} work(s) (rendered={rendered_count}, reused={reused_count}): "
         f"{total_glyphs} visible glyphs, {len(merged_chars)} unique chars, "
         f"{len(groups)} variant groups -> {out_dir}"
     )

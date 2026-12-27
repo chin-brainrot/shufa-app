@@ -14,6 +14,9 @@
 - `pipeline/authors.json`：9 位書法家和別名
 - `docs/DATA_FORMAT.md`：pipeline 輸出格式
 - Python 虛擬環境：`pipeline/.venv`（套件見 `requirements.txt`）
+- GitHub repo：https://github.com/chin-brainrot/shufa-app（公開，branch `main`）
+- 注意：`gh` 和 `git push` 需要在 sandbox 外執行（讀取 keyring 和網絡）
+- GitHub Pages 未啟用，在階段 2 部署時才設定（預計網址 https://chin-brainrot.github.io/shufa-app/）
 
 ## 階段 1 待辦（給下一個對話）
 

@@ -379,5 +379,25 @@
     "url": "https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E8%8A%BE%E8%A1%8C%E4%B9%A6%E4%B8%89%E6%9C%AD%E5%8D%B7.png",
     "museum_url": "https://www.dpm.org.cn/collection/handwriting/231416.html",
     "notes": "北宋米芾行書三札卷（《長至帖》《韓馬帖》《新恩帖》三札合裝），作於崇寧元年至二年（1101–1103年）。裁除卷尾清代王鐸、倪璨、方膏茂題跋，分三頁對應三札正文。"
+  },
+  {
+    "work": "hanshanzi",
+    "title": "寒山子龐居士詩卷",
+    "author": "huang-tingjian",
+    "collection": "台北國立故宮博物院藏（國寶，故書000070）",
+    "license": "CC BY 4.0 (國立故宮博物院 Open Data)",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000070_%E5%AE%8B%E9%BB%83%E5%BA%AD%E5%A0%85%E6%9B%B8%E5%AF%92%E5%B1%B1%E5%AD%90%E9%BE%90%E5%B1%85%E5%A3%AB%E8%A9%A9_%E5%8D%B7.pdf",
+    "museum_url": "https://digitalarchive.npm.gov.tw/Collection/Detail/911?dep=P",
+    "notes": "北宋黃庭堅晚年大字行書國寶代表作（元符二至三年 1099–1100 年作於戎州任運堂）；由故宮 Open Data IIIF 7 張原圖無縫拼接，分 5 頁 26 行（排除乾隆引首、龔璛題跋及行間補字「奈」）。"
+  },
+  {
+    "work": "zhipingtie",
+    "title": "治平帖",
+    "author": "su-shi",
+    "collection": "北京故宮博物院藏（文物號：故00002887，一級甲）",
+    "license": "Public Domain (PD-Art)",
+    "url": "https://commons.wikimedia.org/wiki/File:%E8%8B%8F%E8%BD%BC%E8%A1%8C%E4%B9%A6%E6%B2%BB%E5%B9%B3%E5%B8%96%E5%8D%B7.png",
+    "museum_url": "https://www.dpm.org.cn/collection/handwriting/231008.html",
+    "notes": "北宋蘇軾早年（熙寧年間約三十餘歲）行書尺牘代表作，裁除卷首東坡畫像、釋東皋妙聲像贊及卷尾趙孟頫、文徵明、王穉登題跋，保留蘇軾正文 13 行 119 字。"
   }
 ]

@@ -1088,5 +1088,56 @@
       "北京故宮博物院"
     ],
     "notes": "米芾五十歲後晚年行書尺牘代表作；合裝《長至帖》《韓馬帖》《新恩帖》三札共 29 行（裁除卷尾王鐸等題跋），分 3 頁精確切字對位，全數 194 字通過 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "hanshanzi",
+    "title": "寒山子龐居士詩卷",
+    "aliases": [
+      "黃庭堅寒山子龐居士詩卷",
+      "寒山子龐居士詩",
+      "寒山子詩卷",
+      "宋黃庭堅書寒山子龐居士詩卷"
+    ],
+    "author": "huang-tingjian",
+    "year": 1100,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏宋黃庭堅書寒山子龐居士詩卷（國寶，NPM-故書000070）",
+    "approxChars": 124,
+    "difficulty": 2,
+    "phase": 19,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "黃庭堅晚年大字行書國寶代表作；7 張全解析原圖無縫拼接分 5 頁 26 行（排除乾隆引首、龔璛題跋及行間補字「奈」），精修 8 欄長筆畫切點，全數 124 字通過實出 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "zhipingtie",
+    "title": "治平帖",
+    "aliases": [
+      "蘇軾治平帖",
+      "北宋蘇軾行書治平帖卷",
+      "治平帖卷"
+    ],
+    "author": "su-shi",
+    "year": 1069,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "北京故宮博物院藏北宋蘇軾行書治平帖卷（熙寧年間，故00002887，公有領域）",
+    "approxChars": 119,
+    "difficulty": 2,
+    "phase": 19,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "北京故宮博物院"
+    ],
+    "notes": "蘇軾早年三十餘歲行書尺牘名品（趙孟頫譽為「字劃風流韻勝」）；裁除卷首像贊與卷尾趙、文、王題跋，全帖 13 行 119 字全數通過實出 WebP 對照表逐格全檢"
   }
 ]

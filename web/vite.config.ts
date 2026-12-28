@@ -19,8 +19,8 @@ export default defineConfig({
         'icons/icon-512.svg',
       ],
       manifest: {
-        name: '書法字帖',
-        short_name: '書法字帖',
+        name: '西英書法助手',
+        short_name: '西英書法助手',
         description: '歷代名家書法字帖檢索與閱讀工具，支援繁簡異體字通查',
         lang: 'zh-Hant',
         theme_color: '#1c1917',

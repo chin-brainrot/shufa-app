@@ -45,8 +45,8 @@ export function App() {
       <header class="topbar">
         <div class="topbar-inner">
           <button type="button" class="brand" onClick={() => navigate({ name: 'home' })}>
-            <span class="brand-seal" aria-hidden="true">書</span>
-            <span class="brand-title">書法字帖</span>
+            <img class="brand-icon" src="./icons/icon-192.png" alt="" aria-hidden="true" />
+            <span class="brand-title">西英書法助手</span>
           </button>
 
           <nav class="nav-tabs" aria-label="主要導覽">

@@ -168,7 +168,7 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
       {!initialChar && (
         <>
           <div class="hero-intro">
-            <h1>書法字帖檢索</h1>
+            <h1>西英書法助手</h1>
             <p>
               輸入一個漢字，按書體列出歷代名家字帖中的單字。支援繁簡與碑刻異體字通查，點擊字帖即可縮放閱讀原拓並點字查釋文。
             </p>

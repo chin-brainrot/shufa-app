@@ -85,6 +85,16 @@ button {
   text-align: left;
 }
 
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.12);
+}
+
 .brand-seal {
   width: 34px;
   height: 34px;

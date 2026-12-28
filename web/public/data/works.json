@@ -5980,5 +5980,76 @@
     ],
     "glyphCount": 119,
     "cover": "glyphs/zhipingtie/0001.webp"
+  },
+  {
+    "id": "xinsuizhanqing",
+    "title": "新歲展慶帖・人來得書帖",
+    "aliases": [
+      "新歲展慶帖",
+      "人來得書帖",
+      "蘇軾新歲展慶帖",
+      "蘇軾人來得書帖",
+      "新歲展慶人來得書卷"
+    ],
+    "author": "su-shi",
+    "compiler": null,
+    "year": 1081,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "北京故宮博物院藏北宋蘇軾行書新歲展慶帖・人來得書帖合裝卷（元豐四年，故00226107，公有領域）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 1800,
+        "h": 1717
+      },
+      {
+        "n": 2,
+        "w": 654,
+        "h": 1800
+      },
+      {
+        "n": 3,
+        "w": 1800,
+        "h": 1580
+      },
+      {
+        "n": 4,
+        "w": 442,
+        "h": 1800
+      }
+    ],
+    "glyphCount": 431,
+    "cover": "glyphs/xinsuizhanqing/0001.webp"
+  },
+  {
+    "id": "huaqixunren",
+    "title": "花氣薰人帖",
+    "aliases": [
+      "黃庭堅花氣薰人帖",
+      "書七言詩",
+      "宋黃庭堅書七言詩",
+      "花氣熏人帖"
+    ],
+    "author": "huang-tingjian",
+    "compiler": null,
+    "year": 1100,
+    "form": "墨跡",
+    "scripts": [
+      "xing",
+      "cao"
+    ],
+    "edition": "台北國立故宮博物院藏宋四家墨寶冊・宋黃庭堅書七言詩（花氣薰人帖，NPM-故書000235N000000008）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 1800,
+        "h": 1315
+      }
+    ],
+    "glyphCount": 28,
+    "cover": "glyphs/huaqixunren/0001.webp"
   }
 ]

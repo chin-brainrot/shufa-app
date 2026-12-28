@@ -708,5 +708,131 @@
       "Wikimedia Commons"
     ],
     "notes": "26 張純黑拓本半頁 5×10 格逐頁逐欄核對釋文；全部 16 張對照表逐格全檢並修正 p002 第 4 欄對位，僅隱藏 2 個石損白斑字，1,229 字清晰趙體小楷全數可用"
+  },
+  {
+    "id": "kuaixueshiqing",
+    "title": "快雪時晴帖",
+    "aliases": [
+      "快雪帖",
+      "王羲之快雪時晴帖",
+      "三希堂首希"
+    ],
+    "author": "wang-xizhi",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏晉王羲之快雪時晴帖冊（唐代精摹本，NPM-故書000141）",
+    "approxChars": 28,
+    "difficulty": 2,
+    "phase": 13,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "三希堂首希；精裁 4 行正文（避開印章與卷尾「君倩」），對照表逐格全檢，28 字行書全數可用"
+  },
+  {
+    "id": "yuanhuantie",
+    "title": "遠宦帖",
+    "aliases": [
+      "省別帖",
+      "王羲之遠宦帖",
+      "晉王羲之遠宦帖"
+    ],
+    "author": "wang-xizhi",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "cao"
+    ],
+    "edition": "台北國立故宮博物院藏晉王羲之遠宦帖卷（唐雙鉤廓填本，NPM-故書000053）",
+    "approxChars": 53,
+    "difficulty": 3,
+    "phase": 13,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "唐雙鉤廓填本 6 行正文逐欄錨點對位，對照表逐格全檢，53 字草書全數可用"
+  },
+  {
+    "id": "caixiang-chidu",
+    "title": "蔡襄尺牘",
+    "aliases": [
+      "宋蔡襄尺牘",
+      "尺牘",
+      "郊燔帖",
+      "腳氣帖"
+    ],
+    "author": "cai-xiang",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏宋蔡襄尺牘卷（NPM-故書000066）",
+    "approxChars": 140,
+    "difficulty": 2,
+    "phase": 13,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "補齊宋四家（蘇、黃、米、蔡）；2 張全解析接圖無縫拼接分 2 頁切字，對照表逐格全檢，隱藏 4 個連筆／塗改字框，140 字行書全數可用"
+  },
+  {
+    "id": "caoquanbei",
+    "title": "曹全碑",
+    "aliases": [
+      "郃陽令曹全碑",
+      "漢曹全碑",
+      "曹景完碑"
+    ],
+    "author": "han-anon",
+    "year": 185,
+    "form": "碑",
+    "scripts": [
+      "li"
+    ],
+    "edition": "台北國立故宮博物院藏漢郃陽令曹全碑舊拓本冊（NPM-贈拓000324）",
+    "approxChars": 845,
+    "difficulty": 1,
+    "phase": 13,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "漢隸第一名碑，正式解鎖隸書分類；36 張純黑舊拓本半頁 4×6 格逐欄錨點對位，全部 11 張對照表逐格全檢零偏移，僅隱藏 2 個石損字，845 字清晰漢隸全數可用"
+  },
+  {
+    "id": "wenzhengming-chibifu",
+    "title": "赤壁賦（文徵明）",
+    "aliases": [
+      "文徵明赤壁賦",
+      "明文徵明書赤壁賦",
+      "前後赤壁賦"
+    ],
+    "author": "wen-zhengming",
+    "year": 1556,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明文徵明書赤壁賦卷（嘉靖三十五年八十七歲書前後赤壁賦，NPM-故書000102）",
+    "approxChars": 880,
+    "difficulty": 2,
+    "phase": 13,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "14 張全解析接圖於行間空白精確分切為 14 頁 114 欄，逐欄錨點對位並全檢全部 12 張對照表；隱藏 27 個連筆／偏移字框與 1 處原蹟點去誤字，880 字秀潤明代吳門行書全數可用"
   }
 ]

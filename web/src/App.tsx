@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadAppData } from './lib/data';
 import { useOnlineStatus } from './lib/offline';
+import { useAppUpdate } from './lib/pwaUpdate';
 import { navigate, parseHash, type Route } from './lib/router';
 import type { AppData } from './types';
 import { CharSearchView } from './components/CharSearchView';
@@ -16,6 +17,7 @@ export function App() {
   const [data, setData] = useState<AppData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const online = useOnlineStatus();
+  const update = useAppUpdate(data?.meta.version);
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash(window.location.hash));
@@ -84,6 +86,28 @@ export function App() {
       {!online && (
         <div class="offline-banner" role="status">
           目前離線中，僅顯示已快取的字帖與單字
+        </div>
+      )}
+      {update.hasUpdate && !update.dismissed && (
+        <div class="update-banner" role="status" aria-live="polite">
+          <span>
+            {update.dataUpdateVersion
+              ? `發現新版字帖資料（v${update.dataUpdateVersion}）`
+              : '發現新版本程式與內容'}
+          </span>
+          <div class="update-banner-actions">
+            <button type="button" class="update-banner-btn" onClick={update.applyUpdate}>
+              立即更新
+            </button>
+            <button
+              type="button"
+              class="update-banner-close"
+              aria-label="稍後提醒"
+              onClick={update.dismiss}
+            >
+              ×
+            </button>
+          </div>
         </div>
       )}
 

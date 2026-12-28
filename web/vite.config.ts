@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: [
         'favicon.svg',
         'icons/icon-192.png',
@@ -61,7 +61,19 @@ export default defineConfig({
         globIgnores: ['data/**'],
         runtimeCaching: [
           {
-            urlPattern: /\/data\/.*\.json$/i,
+            urlPattern: /\/data\/meta\.json(\?.*)?$/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'shufa-data-meta',
+              networkTimeoutSeconds: 3,
+              expiration: {
+                maxEntries: 4,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern: /\/data\/.*\.json(\?.*)?$/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'shufa-data-json',
@@ -72,7 +84,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/data\/(glyphs|works)\/.*\.webp$/i,
+            urlPattern: /\/data\/(glyphs|works)\/.*\.webp(\?.*)?$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'shufa-images',

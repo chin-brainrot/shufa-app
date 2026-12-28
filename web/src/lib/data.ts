@@ -15,8 +15,23 @@ import {
 
 const DATA_BASE = `${import.meta.env.BASE_URL}data/`;
 
-export function dataUrl(relativePath: string): string {
-  return `${DATA_BASE}${relativePath.replace(/^\/+/, '')}`;
+let activeDataVersion: number | null = null;
+
+export function getDataVersion(): number | null {
+  return activeDataVersion;
+}
+
+export function setDataVersion(version: number): void {
+  activeDataVersion = version;
+}
+
+export function dataUrl(relativePath: string, versioned = true): string {
+  const clean = relativePath.replace(/^\/+/, '');
+  const base = `${DATA_BASE}${clean}`;
+  if (!versioned || activeDataVersion === null || clean === 'meta.json' || clean.includes('?')) {
+    return base;
+  }
+  return `${base}?v=${activeDataVersion}`;
 }
 
 export function glyphImageUrl(workId: string, seq: number): string {
@@ -41,49 +56,64 @@ export function charToCode(ch: string): string {
   return cp.toString(16).toUpperCase();
 }
 
-async function fetchJson<T>(relativePath: string): Promise<T> {
-  const res = await fetch(dataUrl(relativePath));
+async function fetchJson<T>(relativePath: string, versioned = true): Promise<T> {
+  const res = await fetch(dataUrl(relativePath, versioned));
   if (!res.ok) {
     throw new Error(`無法載入 ${relativePath} (${res.status})`);
   }
   return res.json() as Promise<T>;
 }
 
+/** 向伺服器即時檢查最新 meta.json（略過瀏覽器 HTTP 快取） */
+export async function fetchLatestMeta(): Promise<Meta> {
+  const res = await fetch(`${DATA_BASE}meta.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(`無法檢查更新 (${res.status})`);
+  }
+  return res.json() as Promise<Meta>;
+}
+
 let appDataPromise: Promise<AppData> | null = null;
 
 export function loadAppData(): Promise<AppData> {
   if (!appDataPromise) {
-    appDataPromise = Promise.all([
-      fetchJson<Meta>('meta.json'),
-      fetchJson<Author[]>('authors.json'),
-      fetchJson<Work[]>('works.json'),
-      fetchJson<VariantsData>('variants.json'),
-    ]).then(([meta, authors, works, variants]) => {
-      const authorMap = new Map<string, Author>();
-      for (const a of authors) authorMap.set(a.id, a);
+    appDataPromise = fetchJson<Meta>('meta.json', false)
+      .then((meta) => {
+        setDataVersion(meta.version);
+        return Promise.all([
+          Promise.resolve(meta),
+          fetchJson<Author[]>('authors.json'),
+          fetchJson<Work[]>('works.json'),
+          fetchJson<VariantsData>('variants.json'),
+        ]);
+      })
+      .then(([meta, authors, works, variants]) => {
+        const authorMap = new Map<string, Author>();
+        for (const a of authors) authorMap.set(a.id, a);
 
-      const workMap = new Map<string, Work>();
-      for (const w of works) workMap.set(w.id, w);
+        const workMap = new Map<string, Work>();
+        for (const w of works) workMap.set(w.id, w);
 
-      const variantMap = new Map<string, string[]>();
-      for (const group of variants.groups) {
-        for (const ch of group) {
-          const existing = variantMap.get(ch);
-          if (existing) {
-            const merged = new Set([...existing, ...group]);
-            const arr = Array.from(merged);
-            for (const m of arr) variantMap.set(m, arr);
-          } else {
-            variantMap.set(ch, group);
+        const variantMap = new Map<string, string[]>();
+        for (const group of variants.groups) {
+          for (const ch of group) {
+            const existing = variantMap.get(ch);
+            if (existing) {
+              const merged = new Set([...existing, ...group]);
+              const arr = Array.from(merged);
+              for (const m of arr) variantMap.set(m, arr);
+            } else {
+              variantMap.set(ch, group);
+            }
           }
         }
-      }
 
-      return { meta, authors, authorMap, works, workMap, variantMap };
-    }).catch((err) => {
-      appDataPromise = null;
-      throw err;
-    });
+        return { meta, authors, authorMap, works, workMap, variantMap };
+      })
+      .catch((err) => {
+        appDataPromise = null;
+        throw err;
+      });
   }
   return appDataPromise;
 }

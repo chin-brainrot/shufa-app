@@ -1625,6 +1625,53 @@ button {
   padding: 5px 12px;
 }
 
+.update-banner {
+  background: #2b231d;
+  color: #f8f4ec;
+  font-size: 13px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.update-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-banner-btn {
+  border: none;
+  border-radius: 999px;
+  background: var(--seal);
+  color: #fcf9f2;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  transition: opacity 0.15s;
+}
+
+.update-banner-btn:hover {
+  opacity: 0.9;
+}
+
+.update-banner-close {
+  border: none;
+  background: transparent;
+  color: rgba(248, 244, 236, 0.72);
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.update-banner-close:hover {
+  color: #f8f4ec;
+}
+
 .glyph-bbox.reported-glyph {
   border-style: dashed;
   border-color: rgba(224, 82, 61, 0.7);

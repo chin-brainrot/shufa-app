@@ -5,6 +5,7 @@ import { readList, type SavedGlyph } from './storage';
 
 const IMAGE_CACHE = 'shufa-images';
 const JSON_CACHE = 'shufa-data-json';
+const META_CACHE = 'shufa-data-meta';
 const META_KEY = 'shufa.offline.works.v1';
 const EVENT = 'shufa-offline';
 
@@ -233,6 +234,7 @@ export async function clearAllOfflineCache(): Promise<void> {
   if (isCacheSupported()) {
     await caches.delete(IMAGE_CACHE);
     await caches.delete(JSON_CACHE);
+    await caches.delete(META_CACHE);
   }
   writeOfflineWorks({});
 }

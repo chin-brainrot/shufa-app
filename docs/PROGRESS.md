@@ -266,6 +266,16 @@
 - **增量匯出與驗證結果**：
   - 《集王聖教序》匯出 **1,819 個可視單字**（原 1,781 字，跨頁偏移歸零）；全庫通過 `validate_data.py`（**29 本字帖、25,910 個可視單字、3,181 個不重複字、1,056 組異體字**）。
 
+### PWA 更新偵測與圖片版本快取破除（2026-12-28）
+
+- **品牌與圖示更新**：全站更名為「西英書法助手」，並更換宣紙墨韻書法風格 App Icon（`icon-192.png`、`icon-512.png`、`apple-touch-icon.png` 與 SVG）。
+- **版本化快取破除（`web/src/lib/data.ts`、`web/vite.config.ts`）**：
+  - Workbox 新增 `meta.json` 專用 `NetworkFirst` 規則（`shufa-data-meta`，3 秒逾時退回離線快取），並更新 `.json` 與 `.webp` 規則相容 `?v=` 查詢參數。
+  - `loadAppData()` 改為先讀取 `meta.json` 並記錄 `activeDataVersion`，所有 JSON（`works.json`、`chars/*.json`、`glyphs.json`）與 `.webp` 圖片（單字圖、整頁圖、封面圖）自動附帶 `?v=${version}`，字帖重切更新後首次開啟即可直接載入新圖，同時保留離線 `CacheFirst` 速度。
+- **主動更新提示與手動檢查（`web/src/lib/pwaUpdate.ts`、`App.tsx`、`MineView.tsx`）**：
+  - `VitePWA` 改為 `registerType: 'prompt'`，透過 `virtual:pwa-register` 與 `fetchLatestMeta()` 在切回前景／恢復連線時自動偵測新版 Service Worker 或 `meta.version` 升級，並於頁頂顯示「發現新版本，點擊立即更新」橫幅。
+  - 「練字 → 離線」分頁新增「檢查更新」按鈕，方便手機端一鍵確認並觸發更新。
+
 ### Batch 7 高解析擴充：王羲之《小楷樂毅論》《平安何如奉橘三帖》、趙孟頫《大元勑藏御服之碑》與顏真卿《祭姪文稿》（2026-12-28）
 
 - **王羲之《小楷樂毅論》（`leyilun`，楷書／小楷，台北故宮 `NPM-贈拓000319` CC BY 4.0）**：

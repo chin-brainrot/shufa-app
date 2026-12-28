@@ -13,6 +13,7 @@ import {
   type CacheProgress,
   type StorageUsageInfo,
 } from '../lib/offline';
+import { checkForAppUpdate } from '../lib/pwaUpdate';
 import {
   REPORT_REASON_LABELS,
   buildReportsExport,
@@ -197,6 +198,7 @@ function OfflinePanel({ data }: { data: AppData }) {
   const [usage, setUsage] = useState<StorageUsageInfo | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [progress, setProgress] = useState<CacheProgress | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const { toast, showToast } = useToast(2400);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -280,6 +282,23 @@ function OfflinePanel({ data }: { data: AppData }) {
     refreshUsage();
   }
 
+  async function handleCheckUpdate() {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      const result = await checkForAppUpdate(data.meta.version);
+      if (result === 'offline') {
+        showToast('目前離線，無法檢查更新');
+      } else if (result === 'sw-update' || result === 'data-update') {
+        showToast('發現新版本，請點上方「立即更新」');
+      } else {
+        showToast(`已是最新版本（v${data.meta.version}）`);
+      }
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }
+
   const savedCount = new Set([...favorites, ...practice].map((g) => `${g.work}:${g.seq}`)).size;
 
   return (
@@ -322,14 +341,24 @@ function OfflinePanel({ data }: { data: AppData }) {
               取消
             </button>
           ) : (
-            <button
-              type="button"
-              class="btn-outline"
-              disabled={!supported || (usage?.cachedImages ?? 0) === 0}
-              onClick={handleClearAll}
-            >
-              清空全部快取
-            </button>
+            <>
+              <button
+                type="button"
+                class="btn-outline"
+                disabled={!online || checkingUpdate}
+                onClick={handleCheckUpdate}
+              >
+                {checkingUpdate ? '檢查中…' : '檢查更新'}
+              </button>
+              <button
+                type="button"
+                class="btn-outline"
+                disabled={!supported || (usage?.cachedImages ?? 0) === 0}
+                onClick={handleClearAll}
+              >
+                清空全部快取
+              </button>
+            </>
           )}
         </div>
       </div>

@@ -1341,5 +1341,31 @@
     "edition": "北京故宮博物院藏墨蹟本（三希之一）",
     "phase": 23,
     "status": "done"
+  },
+  {
+    "id": "zhangmenglongbei",
+    "title": "張猛龍碑",
+    "aliases": [
+      "魯郡太守張府君清頌之碑",
+      "魏張猛龍碑",
+      "張猛龍清頌碑",
+      "魏碑"
+    ],
+    "author": "beiwei-anon",
+    "year": 522,
+    "form": "碑",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏魏張猛龍碑墨拓本冊（冬溫夏清未泐明拓本，NPM-贈拓000371）",
+    "approxChars": 866,
+    "difficulty": 2,
+    "phase": 24,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "魏碑楷書第一名碑（正光三年立，康有為推為「正體變態之宗」）；收錄碑額大字 12 字、碑陽正文 34 半頁（4×7 格，含原裱錯簡依實拓對位）及碑末題名紀年 3 半頁，全數 911 格實出 WebP 逐格全檢，隱藏 45 個殘損／補紙字，866 字清晰魏碑楷書全數可用"
   }
 ]

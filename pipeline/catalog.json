@@ -1245,5 +1245,58 @@
       "Wikimedia Commons"
     ],
     "notes": "文徵明七十三歲大字行書名卷（書七言律詩二首並東禪精舍款）；12 張全解析 IIIF 原圖無縫拼接分 6 頁 42 行，全數 144 字通過實出 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "jiudesong",
+    "title": "行書酒德頌卷",
+    "aliases": [
+      "酒德頌",
+      "趙孟頫酒德頌",
+      "趙孟頫行書酒德頌卷",
+      "大人先生"
+    ],
+    "author": "zhao-mengfu",
+    "year": 1316,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "北京故宮博物院藏元趙孟頫行書酒德頌卷（延祐三年，公有領域）",
+    "approxChars": 206,
+    "difficulty": 2,
+    "phase": 22,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "北京故宮博物院"
+    ],
+    "notes": "趙孟頫六十三歲延祐三年行書名卷（為瞿澤民書晉劉伶〈酒德頌〉）；裁除右側引首與左側諸家題跋，分 2 頁 19 行，全數 206 字通過實出 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "lujianzhi-wenfu",
+    "title": "文賦",
+    "aliases": [
+      "陸柬之文賦",
+      "唐陸柬之文賦卷",
+      "行書文賦",
+      "陸機文賦"
+    ],
+    "author": "lu-jianzhi",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing",
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏唐陸柬之文賦卷（NPM-故書000057，CC BY 4.0）",
+    "approxChars": 1642,
+    "difficulty": 2,
+    "phase": 22,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "解鎖初唐名家陸柬之！台北故宮高解析 Set B 10 幅 IIIF 原圖無縫拼接分 12 頁 144 行，承蘭亭與虞世南筆意，全數 1,642 字通過實出 WebP 對照表逐格全檢"
   }
 ]

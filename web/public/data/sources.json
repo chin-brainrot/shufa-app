@@ -433,5 +433,47 @@
     "museumUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2529&dep=P&mode=full",
     "accession": "故書000109N000000000",
     "notes": "台北國立故宮博物院藏明文徵明自書詩帖卷（嘉靖二十一年 1542 年，七十三歲書於東禪精舍），12 張全解析原圖無縫拼接分 6 頁 42 行 144 字。"
+  },
+  {
+    "id": "jiudesong",
+    "title": "行書酒德頌卷",
+    "author": "zhao-mengfu",
+    "collection": "北京故宮博物院",
+    "license": "Public Domain (PD-Art)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%E8%B5%B5%E5%AD%9F%E9%A0%AB%E8%A1%8C%E4%B9%A6%E9%85%92%E5%BE%B7%E9%A2%82%E5%8D%B7.png",
+    "original_size": [
+      61272,
+      2160
+    ],
+    "crop_box": [
+      49180,
+      65,
+      53430,
+      2145
+    ],
+    "pages": 2,
+    "notes": "北京故宮博物院藏元代趙孟頫《行書酒德頌卷》（延祐三年 1316 年），裁除右側引首與左側諸家題跋，分 2 頁 19 行。",
+    "work": "jiudesong",
+    "provider": "北京故宮博物院 / Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:%E8%B5%B5%E5%AD%9F%E9%A0%AB%E8%A1%8C%E4%B9%A6%E9%85%92%E5%BE%B7%E9%A2%82%E5%8D%B7.png"
+  },
+  {
+    "id": "lujianzhi-wenfu",
+    "title": "文賦",
+    "author": "lu-jianzhi",
+    "collection": "台北國立故宮博物院",
+    "accession_number": "故書000057N000000000",
+    "license": "CC BY 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000057_%E5%94%90%E9%99%B8%E6%9F%AC%E4%B9%8B%E6%96%87%E8%B3%A6_%E5%8D%B7.pdf",
+    "npm_url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=14849&dep=P&mode=full",
+    "stitched_size": [
+      21404,
+      1580
+    ],
+    "pages": 12,
+    "notes": "台北故宮 Open Data 高解析 Set B 10 幅 IIIF 原圖（p33-p42，3262x2146 px）無縫拼接，裁除引首、色卡與拖尾題跋，依行間零墨谷分為 12 頁。",
+    "work": "lujianzhi-wenfu",
+    "provider": "台北國立故宮博物院 Open Data / Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000057_%E5%94%90%E9%99%B8%E6%9F%AC%E4%B9%8B%E6%96%87%E8%B3%A6_%E5%8D%B7.pdf"
   }
 ]

@@ -1420,5 +1420,56 @@
       "Wikimedia Commons"
     ],
     "notes": "唐代草書聖典與書學理論名篇（垂拱三年作，現存 351 行紙本墨跡真蹟，台北故宮全解析 CC BY 4.0）；全卷 25 幅高清無縫拼接切分為 28 頁，經紅印抑制垂直動態規劃切字並 100% 實出 WebP 逐格全檢，隱藏 2 處邊緣殘印字，3,489 字草書全數清晰可用"
+  },
+  {
+    "id": "jiuhuatie",
+    "title": "韭花帖",
+    "aliases": [
+      "楊凝式韭花帖",
+      "楊少師韭花帖",
+      "天下第五行書"
+    ],
+    "author": "yang-ningshi",
+    "year": 945,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "無錫博物院藏五代楊凝式韭花帖（清乾隆內府藏本，2748×2754）",
+    "approxChars": 65,
+    "difficulty": 2,
+    "phase": 27,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "無錫博物院"
+    ],
+    "notes": "五代楊凝式傳世名作（譽為「天下第五行書」，上承晉唐、下開宋人尚意書風）；無錫博物院藏本 7 欄 65 字全數精準切分並 100% 實出 WebP 逐格全檢"
+  },
+  {
+    "id": "shiguwen-wang",
+    "title": "臨石鼓全文冊",
+    "aliases": [
+      "汪由敦臨石鼓全文",
+      "石鼓文",
+      "石鼓全文",
+      "周秦篆則"
+    ],
+    "author": "wang-youdun",
+    "year": 1739,
+    "form": "墨跡",
+    "scripts": [
+      "zhuan"
+    ],
+    "edition": "台北國立故宮博物院藏清汪由敦臨石鼓全文冊（乾隆四年玉箸篆，NPM-故書000791）",
+    "approxChars": 622,
+    "difficulty": 3,
+    "phase": 28,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "清初玉箸篆代表作（乾隆四年 1739 年），台北故宮全解析 CC BY 4.0（NPM-故書000791）；收錄全部十鼓 13 葉 10×5 格共 622 個清晰篆書單字（排除十處鼓號「右一」至「右十」與跋文），並完成 100% 實出 WebP 逐格全檢"
   }
 ]

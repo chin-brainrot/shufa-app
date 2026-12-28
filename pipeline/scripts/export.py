@@ -17,13 +17,14 @@ def tighten_glyph_bbox(
     bbox: list[int],
     form: str = "",
     pad_ratio: float = 0.10,
+    is_rubbing: bool | None = None,
 ) -> list[int]:
     """Recenter and tighten a glyph bbox around its actual strokes with symmetric padding.
 
     Eliminates lopsided empty margins, white paper border strips on rubbings,
     and stray edge fragments from neighboring characters without clipping strokes.
     """
-    del form  # Polarity is auto-detected from image pixels
+    del form  # Polarity is passed from page-level detection (or auto-detected as fallback)
     pw, ph = page_im.size
     x, y, w, h = bbox
     x = max(0, min(x, pw - 1))
@@ -36,8 +37,9 @@ def tighten_glyph_bbox(
     crop_rgb = np.array(page_im.crop((x, y, x + w, y + h)))
     gray = cv2.cvtColor(crop_rgb, cv2.COLOR_RGB2GRAY)
 
-    # Auto-detect polarity from image pixels (some printed stele books like 雁塔聖教序 are black-on-white)
-    is_rubbing = float(np.median(gray)) < 128.0
+    # Use page-level polarity when provided (avoids dense ink crops flipping to rubbing mode)
+    if is_rubbing is None:
+        is_rubbing = float(np.median(gray)) < 128.0
     if is_rubbing:
         # Mask out bright paper-margin strips touching outer edges (e.g., white border on rubbing mount)
         mask_valid = np.ones((h, w), dtype=np.uint8)
@@ -79,8 +81,8 @@ def tighten_glyph_bbox(
         g = crop_rgb[:, :, 1].astype(np.int16)
         b = crop_rgb[:, :, 2].astype(np.int16)
         is_red_seal = (r - g > 32) & (r - b > 32) & (r > 105)
-        bg_med = float(np.percentile(gray[~is_red_seal], 75)) if np.any(~is_red_seal) else float(np.median(gray))
-        thr = min(bg_med - 28.0, 175.0)
+        bg_med = float(np.percentile(gray[~is_red_seal], 85)) if np.any(~is_red_seal) else float(np.percentile(gray, 85))
+        thr = min(bg_med - 25.0, 175.0)
         fg = ((gray <= thr) & (~is_red_seal)).astype(np.uint8)
 
     # Remove tiny 1-2px noise specks
@@ -548,7 +550,7 @@ def export_work(
         pno = g["page"]
         raw_bbox = g["bbox"]
         if tighten:
-            x, y, w, h = tighten_glyph_bbox(page_cache[pno], raw_bbox)
+            x, y, w, h = tighten_glyph_bbox(page_cache[pno], raw_bbox, is_rubbing=is_dark_rubbing)
         else:
             x, y, w, h = raw_bbox
         scale = page_scales[pno]

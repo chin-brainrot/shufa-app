@@ -1193,5 +1193,57 @@
       "Wikimedia Commons"
     ],
     "notes": "黃庭堅晚年行草小品名作（字字獨立、筆勢飛動）；全帖 5 行 28 字精修「人欲」「心中」「似八節」切點，全數 28 字通過實出 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "yatouwantie",
+    "title": "鴨頭丸帖",
+    "aliases": [
+      "王獻之鴨頭丸帖",
+      "東晉王獻之行書鴨頭丸帖",
+      "鴨頭丸"
+    ],
+    "author": "wang-xianzhi",
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing",
+      "cao"
+    ],
+    "edition": "上海博物館藏東晉王獻之行書鴨頭丸帖卷（絹本，公有領域）",
+    "approxChars": 15,
+    "difficulty": 3,
+    "phase": 21,
+    "status": "done",
+    "sourceHints": [
+      "Wikimedia Commons",
+      "上海博物館"
+    ],
+    "notes": "解鎖「二王」王獻之！上海博物館藏國寶絹本真蹟，裁除右側題簽與左側元代虞集題記，全 2 行 15 字全數通過實出 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "wenzhengming-zishushi",
+    "title": "自書詩帖（文徵明）",
+    "aliases": [
+      "文徵明自書詩帖",
+      "明文徵明自書詩帖卷",
+      "觀駕幸文華殿",
+      "恭候大駕還自南邦"
+    ],
+    "author": "wen-zhengming",
+    "year": 1542,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明文徵明自書詩帖卷（嘉靖二十一年，NPM-故書000109）",
+    "approxChars": 144,
+    "difficulty": 2,
+    "phase": 21,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "文徵明七十三歲大字行書名卷（書七言律詩二首並東禪精舍款）；12 張全解析 IIIF 原圖無縫拼接分 6 頁 42 行，全數 144 字通過實出 WebP 對照表逐格全檢"
   }
 ]

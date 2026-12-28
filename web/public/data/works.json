@@ -6051,5 +6051,84 @@
     ],
     "glyphCount": 28,
     "cover": "glyphs/huaqixunren/0001.webp"
+  },
+  {
+    "id": "yatouwantie",
+    "title": "鴨頭丸帖",
+    "aliases": [
+      "王獻之鴨頭丸帖",
+      "東晉王獻之行書鴨頭丸帖",
+      "鴨頭丸"
+    ],
+    "author": "wang-xianzhi",
+    "compiler": null,
+    "year": null,
+    "form": "墨跡",
+    "scripts": [
+      "xing",
+      "cao"
+    ],
+    "edition": "上海博物館藏東晉王獻之行書鴨頭丸帖卷（絹本，公有領域）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 940,
+        "h": 1782
+      }
+    ],
+    "glyphCount": 15,
+    "cover": "glyphs/yatouwantie/0001.webp"
+  },
+  {
+    "id": "wenzhengming-zishushi",
+    "title": "自書詩帖（文徵明）",
+    "aliases": [
+      "文徵明自書詩帖",
+      "明文徵明自書詩帖卷",
+      "觀駕幸文華殿",
+      "恭候大駕還自南邦"
+    ],
+    "author": "wen-zhengming",
+    "compiler": null,
+    "year": 1542,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明文徵明自書詩帖卷（嘉靖二十一年，NPM-故書000109）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 1800,
+        "h": 824
+      },
+      {
+        "n": 2,
+        "w": 1800,
+        "h": 696
+      },
+      {
+        "n": 3,
+        "w": 1800,
+        "h": 818
+      },
+      {
+        "n": 4,
+        "w": 1800,
+        "h": 773
+      },
+      {
+        "n": 5,
+        "w": 1800,
+        "h": 760
+      },
+      {
+        "n": 6,
+        "w": 1800,
+        "h": 1449
+      }
+    ],
+    "glyphCount": 144,
+    "cover": "glyphs/wenzhengming-zishushi/0001.webp"
   }
 ]

@@ -417,5 +417,21 @@
     "museumUrl": "https://digitalarchive.npm.gov.tw/Collection/Detail/900?dep=P",
     "accession": "故書000235N000000008",
     "notes": "台北國立故宮博物院藏《宋四家墨寶冊》宋黃庭堅書七言詩（花氣薰人帖，約 1100 年），全 5 行 28 字。"
+  },
+  {
+    "work": "yatouwantie",
+    "provider": "上海博物館 / Wikimedia Commons",
+    "license": "Public Domain (PD-Art)",
+    "url": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E7%8C%AE%E4%B9%8B_%E8%A1%8C%E4%B9%A6%E9%B8%AD%E5%A4%B4%E4%B8%B8%E5%B8%96%E5%8D%B7.jpg",
+    "notes": "上海博物館藏東晉王獻之行草《鴨頭丸帖》絹本真蹟（裁除右側題簽與左側元代虞集題記），全 2 行 15 字。"
+  },
+  {
+    "work": "wenzhengming-zishushi",
+    "provider": "台北國立故宮博物院 Open Data / Wikimedia Commons",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000109_%E6%98%8E%E6%96%87%E5%BE%B5%E6%98%8E%E8%87%AA%E6%9B%B8%E8%A9%A9%E5%B8%96_%E5%8D%B7.pdf",
+    "museumUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2529&dep=P&mode=full",
+    "accession": "故書000109N000000000",
+    "notes": "台北國立故宮博物院藏明文徵明自書詩帖卷（嘉靖二十一年 1542 年，七十三歲書於東禪精舍），12 張全解析原圖無縫拼接分 6 頁 42 行 144 字。"
   }
 ]

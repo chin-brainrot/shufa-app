@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: [
         'favicon.svg',
         'icons/icon-192.png',
@@ -57,6 +57,9 @@ export default defineConfig({
       },
       workbox: {
         // Keep precache light (only app shell), cache data/images at runtime
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,ico}'],
         globIgnores: ['data/**'],
         runtimeCaching: [

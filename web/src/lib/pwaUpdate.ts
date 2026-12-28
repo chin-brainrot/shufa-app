@@ -30,6 +30,12 @@ export function initPwaUpdate(): void {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
   try {
+    const hadController = Boolean(navigator.serviceWorker?.controller);
+    navigator.serviceWorker?.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      state.swNeedRefresh = true;
+      notify();
+    });
     updateSWFn = registerSW({
       immediate: true,
       onNeedRefresh() {
@@ -62,7 +68,7 @@ export async function checkForAppUpdate(currentDataVersion?: number): Promise<Up
   try {
     if (swRegistration) {
       await swRegistration.update().catch(() => undefined);
-      if (swRegistration.waiting) {
+      if (swRegistration.waiting || swRegistration.installing) {
         state.swNeedRefresh = true;
       }
     }
@@ -89,8 +95,11 @@ export async function checkForAppUpdate(currentDataVersion?: number): Promise<Up
 
 export async function applyAppUpdate(): Promise<void> {
   if (state.swNeedRefresh && updateSWFn) {
-    await updateSWFn(true);
-    return;
+    try {
+      await updateSWFn(true);
+    } catch {
+      /* fallback to hard reload */
+    }
   }
   window.location.reload();
 }

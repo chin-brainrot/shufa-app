@@ -57,6 +57,10 @@ export interface CharGlyphEntry {
   script: ScriptCode;
   page: number;
   seq: number;
+  /** Width relative to the work's median glyph max-edge (from original bbox) */
+  rw?: number;
+  /** Height relative to the work's median glyph max-edge (from original bbox) */
+  rh?: number;
 }
 
 export interface CharFile {

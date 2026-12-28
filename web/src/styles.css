@@ -2233,3 +2233,289 @@ input:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== 集字幅面預覽（宣紙章法與自然大小排版） ===== */
+.sheet-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface, #fffdf9);
+  border: 1px solid var(--border, #e5dccb);
+}
+
+.sheet-control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sheet-control-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary, #6b6256);
+  white-space: nowrap;
+}
+
+.sheet-custom-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-secondary, #6b6256);
+}
+
+.sheet-custom-size label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheet-custom-size input {
+  width: 72px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #d8cebc);
+  background: #fff;
+  font-size: 13px;
+  color: var(--ink, #1f1c18);
+}
+
+.sheet-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+}
+
+.sheet-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-secondary, #6b6256);
+}
+
+.sheet-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.sheet-slider-head strong {
+  color: var(--ink, #1f1c18);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--seal, #a83226);
+  cursor: pointer;
+}
+
+.sheet-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8f3e9;
+  border: 1px solid #e5dac7;
+}
+
+.sheet-metrics.has-overflow {
+  background: #fdf3f1;
+  border-color: #e4b5ae;
+}
+
+.sheet-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet-metric-label {
+  font-size: 11px;
+  color: var(--ink-secondary, #786e61);
+}
+
+.sheet-metric strong {
+  font-size: 14px;
+  color: var(--ink, #1f1c18);
+}
+
+.sheet-metric-sub {
+  font-size: 12px;
+  color: var(--ink-secondary, #6b6256);
+  word-break: break-word;
+}
+
+.sheet-overflow-warn {
+  color: #b43025;
+  font-weight: 500;
+}
+
+.sheet-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px 14px;
+  border-radius: 14px;
+  background: #ebe4d6;
+  border: 1px solid #dcd3c1;
+  overflow-x: auto;
+}
+
+.sheet-paper {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background: #fcfaf5;
+  box-shadow: 0 8px 28px rgba(38, 30, 18, 0.14), 0 1px 3px rgba(38, 30, 18, 0.08);
+  border: 1px solid #e6dfd1;
+  overflow: hidden;
+  user-select: none;
+}
+
+.sheet-stage.is-wide .sheet-paper {
+  max-width: 920px;
+}
+
+.sheet-dim-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-size: 11px;
+  color: rgba(110, 98, 82, 0.72);
+  pointer-events: none;
+  z-index: 2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-guide-box {
+  position: absolute;
+  border: 1px solid rgba(155, 138, 114, 0.32);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sheet-col-guide {
+  position: absolute;
+  border-left: 1px dashed rgba(155, 138, 114, 0.22);
+  border-right: 1px dashed rgba(155, 138, 114, 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sheet-col-guide::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dotted rgba(168, 50, 38, 0.18);
+}
+
+.sheet-col-guide.overflow {
+  background: rgba(180, 48, 37, 0.08);
+}
+
+.sheet-col-num {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: rgba(120, 108, 92, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-last-marker {
+  position: absolute;
+  border-top: 1.5px dashed rgba(168, 50, 38, 0.65);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sheet-last-marker span {
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(168, 50, 38, 0.9);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sheet-glyph {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  z-index: 3;
+}
+
+.sheet-glyph:hover,
+.sheet-glyph:focus-visible {
+  border-color: rgba(168, 50, 38, 0.65);
+  background: rgba(168, 50, 38, 0.06);
+  outline: none;
+}
+
+.sheet-glyph.overflow {
+  opacity: 0.35;
+  border-color: rgba(180, 48, 37, 0.45);
+}
+
+.sheet-glyph img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.sheet-glyph-missing {
+  cursor: default;
+  border: 1px dashed rgba(155, 138, 114, 0.55);
+  color: #b5ab9a;
+  font-family: "Songti TC", "Noto Serif TC", serif;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .sheet-controls {
+    padding: 12px;
+  }
+  .sheet-stage {
+    padding: 12px 8px;
+  }
+  .sheet-sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

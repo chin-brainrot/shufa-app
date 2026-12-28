@@ -6,6 +6,7 @@ import { glyphKey } from '../lib/storage';
 import { useModalBehavior } from '../lib/useModal';
 import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type CharGlyphEntry, type ScriptCode } from '../types';
+import { CollectSheetPreview, type SheetCellItem } from './CollectSheetPreview';
 
 type Cand = CharGlyphEntry & { char: string };
 type ScriptFilter = ScriptCode | 'all';
@@ -57,6 +58,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
   const [committed, setCommitted] = useState(initialQuery);
   const [scriptFilter, setScriptFilter] = useState<ScriptFilter>('all');
   const [authorPref, setAuthorPref] = useState<string>('auto');
+  const [viewMode, setViewMode] = useState<'grid' | 'sheet'>('grid');
   const [vertical, setVertical] = useState(false);
   const [cellSize, setCellSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [cleanMode, setCleanMode] = useState(false);
@@ -380,33 +382,45 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
             ))}
           </select>
         </label>
-        <div class="segmented" role="group" aria-label="排列方向">
-          <button type="button" class={!vertical ? 'active' : ''} onClick={() => setVertical(false)}>
-            橫排
+        <div class="segmented" role="group" aria-label="檢視模式">
+          <button type="button" class={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}>
+            格字選字
           </button>
-          <button type="button" class={vertical ? 'active' : ''} onClick={() => setVertical(true)}>
-            直排
+          <button type="button" class={viewMode === 'sheet' ? 'active' : ''} onClick={() => setViewMode('sheet')}>
+            幅面預覽
           </button>
         </div>
-        <div class="segmented" role="group" aria-label="預覽字格大小">
-          {(['sm', 'md', 'lg'] as const).map((sz) => (
+        {viewMode === 'grid' && (
+          <>
+            <div class="segmented" role="group" aria-label="排列方向">
+              <button type="button" class={!vertical ? 'active' : ''} onClick={() => setVertical(false)}>
+                橫排
+              </button>
+              <button type="button" class={vertical ? 'active' : ''} onClick={() => setVertical(true)}>
+                直排
+              </button>
+            </div>
+            <div class="segmented" role="group" aria-label="預覽字格大小">
+              {(['sm', 'md', 'lg'] as const).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  class={cellSize === sz ? 'active' : ''}
+                  onClick={() => setCellSize(sz)}
+                >
+                  {sz === 'sm' ? '小' : sz === 'md' ? '中' : '大'}
+                </button>
+              ))}
+            </div>
             <button
-              key={sz}
               type="button"
-              class={cellSize === sz ? 'active' : ''}
-              onClick={() => setCellSize(sz)}
+              class={`chip ${cleanMode ? 'active' : ''}`}
+              onClick={() => setCleanMode((v) => !v)}
             >
-              {sz === 'sm' ? '小' : sz === 'md' ? '中' : '大'}
+              {cleanMode ? '✓ 已隱藏角標' : '隱藏角標'}
             </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          class={`chip ${cleanMode ? 'active' : ''}`}
-          onClick={() => setCleanMode((v) => !v)}
-        >
-          {cleanMode ? '✓ 已隱藏角標' : '隱藏角標'}
-        </button>
+          </>
+        )}
       </div>
 
       {loading && (
@@ -446,59 +460,89 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
             )}
           </div>
 
-          <div class={`collect-board ${vertical ? 'vertical' : 'horizontal'} size-${cellSize} ${cleanMode ? 'clean' : ''}`}>
-            {cells.map((line, li) => (
-              <div key={li} class="collect-line">
-                {line.map((c) => {
+          {viewMode === 'sheet' ? (
+            <CollectSheetPreview
+              data={data}
+              committed={committed}
+              items={cells.flatMap<SheetCellItem>((line, li) =>
+                line.map((c, ci) => {
                   const g = pickedGlyph(c);
-                  if (!g) {
-                    return (
-                      <div key={c.key} class="collect-cell missing" title="目前字帖未收錄此字">
-                        <span>{c.char}</span>
-                        <em>缺</em>
-                      </div>
-                    );
-                  }
-                  const work = data.workMap.get(g.work);
-                  const author = data.authorMap.get(work?.author ?? '');
-                  const isFill = (work?.author ?? '') !== mainAuthor;
-                  const totalOpts = c.allCands.length;
-                  return (
-                    <button
-                      key={c.key}
-                      type="button"
-                      class={`collect-cell ${isFill ? 'fill' : ''} ${isLightPaperWork(work) ? 'light-paper' : ''}`}
-                      title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${SCRIPT_LABELS[g.script]}・點擊選擇其他字體`}
-                      onClick={() => {
-                        setPickerScript(scriptFilter !== 'all' && c.cands.length > 0 ? scriptFilter : 'all');
-                        setPickerKey(c.key);
-                      }}
-                    >
-                      <img src={glyphImageUrl(g.work, g.seq)} alt={c.char} draggable={false} />
-                      <span class="collect-cell-tag">
-                        {author?.name?.slice(0, 1)}
-                        {totalOpts > 1 ? ` ${totalOpts}選` : ''}
-                      </span>
-                    </button>
-                  );
-                })}
+                  const work = g ? data.workMap.get(g.work) : undefined;
+                  return {
+                    key: c.key,
+                    char: c.char,
+                    lineBreakBefore: li > 0 && ci === 0,
+                    glyph: g,
+                    isFill: Boolean(g && (work?.author ?? '') !== mainAuthor),
+                    totalOpts: c.allCands.length,
+                  };
+                }),
+              )}
+              onPickCell={(key) => {
+                const cell = all.find((x) => x.key === key);
+                if (!cell) return;
+                setPickerScript(scriptFilter !== 'all' && cell.cands.length > 0 ? scriptFilter : 'all');
+                setPickerKey(key);
+              }}
+              showToast={showToast}
+            />
+          ) : (
+            <>
+              <div class={`collect-board ${vertical ? 'vertical' : 'horizontal'} size-${cellSize} ${cleanMode ? 'clean' : ''}`}>
+                {cells.map((line, li) => (
+                  <div key={li} class="collect-line">
+                    {line.map((c) => {
+                      const g = pickedGlyph(c);
+                      if (!g) {
+                        return (
+                          <div key={c.key} class="collect-cell missing" title="目前字帖未收錄此字">
+                            <span>{c.char}</span>
+                            <em>缺</em>
+                          </div>
+                        );
+                      }
+                      const work = data.workMap.get(g.work);
+                      const author = data.authorMap.get(work?.author ?? '');
+                      const isFill = (work?.author ?? '') !== mainAuthor;
+                      const totalOpts = c.allCands.length;
+                      return (
+                        <button
+                          key={c.key}
+                          type="button"
+                          class={`collect-cell ${isFill ? 'fill' : ''} ${isLightPaperWork(work) ? 'light-paper' : ''}`}
+                          title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${SCRIPT_LABELS[g.script]}・點擊選擇其他字體`}
+                          onClick={() => {
+                            setPickerScript(scriptFilter !== 'all' && c.cands.length > 0 ? scriptFilter : 'all');
+                            setPickerKey(c.key);
+                          }}
+                        >
+                          <img src={glyphImageUrl(g.work, g.seq)} alt={c.char} draggable={false} />
+                          <span class="collect-cell-tag">
+                            {author?.name?.slice(0, 1)}
+                            {totalOpts > 1 ? ` ${totalOpts}選` : ''}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <p class="collect-hint">點擊單字查看所有可更換的字體與版本；紅框為補字（非主要書家）。</p>
+              <p class="collect-hint">點擊單字查看所有可更換的字體與版本；紅框為補字（非主要書家）。</p>
 
-          <div class="collect-actions">
-            <button
-              type="button"
-              class="btn-primary btn-seal"
-              style={{ height: '42px', padding: '0 20px' }}
-              onClick={exportImage}
-              disabled={exporting}
-            >
-              {exporting ? '匯出中…' : '匯出圖片'}
-            </button>
-          </div>
+              <div class="collect-actions">
+                <button
+                  type="button"
+                  class="btn-primary btn-seal"
+                  style={{ height: '42px', padding: '0 20px' }}
+                  onClick={exportImage}
+                  disabled={exporting}
+                >
+                  {exporting ? '匯出中…' : '匯出圖片'}
+                </button>
+              </div>
+            </>
+          )}
         </>
       )}
 

@@ -368,6 +368,29 @@ def load_source_metadata(work_entry: dict, pipeline_dir: Path) -> dict | None:
     return obj
 
 
+def compute_relative_sizes(work_glyphs: list[dict]) -> dict[int, tuple[float, float]]:
+    """Compute each glyph's width/height relative to the work's median max-edge."""
+    refs = [
+        max(g["bbox"][2], g["bbox"][3])
+        for g in work_glyphs
+        if not g.get("hidden") and g.get("bbox") and g["bbox"][2] > 0 and g["bbox"][3] > 0
+    ]
+    if not refs:
+        return {}
+    ref = float(np.median(refs))
+    if ref <= 0:
+        return {}
+    out: dict[int, tuple[float, float]] = {}
+    for g in work_glyphs:
+        bbox = g.get("bbox")
+        if not bbox or bbox[2] <= 0 or bbox[3] <= 0:
+            continue
+        rw = round(float(np.clip(bbox[2] / ref, 0.25, 1.65)), 2)
+        rh = round(float(np.clip(bbox[3] / ref, 0.25, 1.65)), 2)
+        out[g["seq"]] = (rw, rh)
+    return out
+
+
 def load_existing_work_index(
     work_entry: dict,
     pipeline_dir: Path,
@@ -400,18 +423,23 @@ def load_existing_work_index(
             entry.pop("hidden", None)
             changed = True
 
-        if not is_hidden:
-            if cover_seq is None:
-                cover_seq = seq
-            char_index.setdefault(entry["char"], []).append(
-                {
-                    "id": f"{work_id}-{seq:04d}",
-                    "work": work_id,
-                    "script": entry["script"],
-                    "page": entry["page"],
-                    "seq": seq,
-                }
-            )
+    rel_sizes = compute_relative_sizes(work_glyphs)
+    for entry in work_glyphs:
+        if entry.get("hidden"):
+            continue
+        seq = entry["seq"]
+        if cover_seq is None:
+            cover_seq = seq
+        item: dict = {
+            "id": f"{work_id}-{seq:04d}",
+            "work": work_id,
+            "script": entry["script"],
+            "page": entry["page"],
+            "seq": seq,
+        }
+        if seq in rel_sizes:
+            item["rw"], item["rh"] = rel_sizes[seq]
+        char_index.setdefault(entry["char"], []).append(item)
 
     if changed:
         glyphs_path.write_text(
@@ -553,19 +581,25 @@ def export_work(
         }
         if is_hidden:
             entry["hidden"] = True
-        else:
-            if cover_seq is None:
-                cover_seq = seq
-            char_index.setdefault(g["char"], []).append(
-                {
-                    "id": f"{work_id}-{seq:04d}",
-                    "work": work_id,
-                    "script": g["script"],
-                    "page": pno,
-                    "seq": seq,
-                }
-            )
+        elif cover_seq is None:
+            cover_seq = seq
         work_glyphs.append(entry)
+
+    rel_sizes = compute_relative_sizes(work_glyphs)
+    for entry in work_glyphs:
+        if entry.get("hidden"):
+            continue
+        seq = entry["seq"]
+        item: dict = {
+            "id": f"{work_id}-{seq:04d}",
+            "work": work_id,
+            "script": entry["script"],
+            "page": entry["page"],
+            "seq": seq,
+        }
+        if seq in rel_sizes:
+            item["rw"], item["rh"] = rel_sizes[seq]
+        char_index.setdefault(entry["char"], []).append(item)
 
     # Write works/{workId}/glyphs.json
     (out_dir / "works" / work_id / "glyphs.json").write_text(

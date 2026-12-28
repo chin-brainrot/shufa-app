@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { glyphImageUrl, searchChar, splitChars } from '../lib/data';
+import { glyphImageUrl, isLightPaperWork, searchChar, splitChars } from '../lib/data';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
 import { clearRecentChars, readRecentChars, recordRecentChar } from '../lib/storage';
@@ -225,21 +225,32 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
           </div>
 
           <div class="section-header">
-            <h2 class="section-title">已收錄字帖</h2>
+            <h2 class="section-title">精選字帖</h2>
             <button
               type="button"
               class="btn-outline"
               style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
               onClick={() => navigate({ name: 'works' })}
             >
-              瀏覽全部
+              全部 {data.works.length} 本 →
             </button>
           </div>
           <div class="works-grid">
-            {data.works.map((w) => (
+            {data.works.slice(0, 8).map((w) => (
               <WorkCard key={w.id} work={w} author={data.authorMap.get(w.author)} />
             ))}
           </div>
+          {data.works.length > 8 && (
+            <div class="home-more-works">
+              <button
+                type="button"
+                class="btn-outline"
+                onClick={() => navigate({ name: 'works' })}
+              >
+                查看全部 {data.works.length} 本字帖 →
+              </button>
+            </div>
+          )}
         </>
       )}
 
@@ -270,8 +281,8 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
           ) : (
             <>
               {authorCounts.length > 1 && (
-                <div class="chip-row">
-                  <span class="chip-label">書家篩選：</span>
+                <div class="chip-row chip-row-scroll" aria-label="書家篩選">
+                  <span class="chip-label">書家：</span>
                   <button
                     type="button"
                     class={`chip ${authorFilter === 'all' ? 'active' : ''}`}
@@ -332,7 +343,7 @@ export function CharSearchView({ data, initialChar = '' }: CharSearchViewProps) 
                             })
                           }
                         >
-                          <div class="glyph-thumb">
+                          <div class={`glyph-thumb ${isLightPaperWork(work) ? 'light-paper' : ''}`}>
                             <img
                               src={glyphImageUrl(item.work, item.seq)}
                               alt={`${item.char} - ${work?.title ?? item.work}`}

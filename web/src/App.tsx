@@ -9,6 +9,7 @@ import { ReaderView } from './components/ReaderView';
 import { PracticeView } from './components/PracticeView';
 import { MineView } from './components/MineView';
 import { CollectView } from './components/CollectView';
+import { ScrollTopButton } from './components/ScrollTopButton';
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
@@ -37,9 +38,10 @@ export function App() {
   const isWorksTab = route.name === 'works' || route.name === 'work';
   const isMineTab = route.name === 'mine' || route.name === 'practice';
   const isCollectTab = route.name === 'collect';
+  const isReaderRoute = route.name === 'work';
 
   return (
-    <div class="app-shell">
+    <div class={`app-shell ${isReaderRoute ? 'app-shell--reader' : ''}`}>
       <header class="topbar">
         <div class="topbar-inner">
           <button type="button" class="brand" onClick={() => navigate({ name: 'home' })}>
@@ -135,6 +137,7 @@ export function App() {
           <footer class="footer">
             資料版本 v{data.meta.version}・更新於 {data.meta.updated}・圖片來源：公開典藏（詳見 sources.json）
           </footer>
+          <ScrollTopButton />
         </>
       )}
     </div>

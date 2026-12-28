@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { glyphImageUrl } from '../lib/data';
+import { glyphImageUrl, isLightPaperWork } from '../lib/data';
 import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
@@ -47,6 +47,7 @@ export function GlyphModal({
   const [showReport, setShowReport] = useState(false);
   const imgUrl = glyphImageUrl(work.id, seq);
   const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl);
+  const lightPaper = isLightPaperWork(work);
 
   useModalBehavior(onClose, !showReport);
 
@@ -76,7 +77,7 @@ export function GlyphModal({
           </button>
         </div>
 
-        <div class="modal-stage">
+        <div class={`modal-stage ${lightPaper ? 'light-paper' : ''}`}>
           <div class="modal-stage-inner">
             <img
               ref={imgRef}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { glyphImageUrl, loadWorkGlyphs } from '../lib/data';
+import { glyphImageUrl, isLightPaperWork, loadWorkGlyphs } from '../lib/data';
 import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
@@ -222,6 +222,7 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
                 ref={imgRef}
                 src={imgUrl}
                 alt={`${cur.char}`}
+                class={prefs.light !== isLightPaperWork(work) ? 'needs-invert' : ''}
                 onLoad={onImageLoad}
                 style={{
                   width: `${prefs.size}%`,

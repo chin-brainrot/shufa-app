@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { searchWorks } from '../lib/data';
-import { SCRIPT_LABELS, SCRIPT_ORDER, type AppData, type ScriptCode } from '../types';
+import { SCRIPT_LABELS, SCRIPT_ORDER, type AppData, type ScriptCode, type Work } from '../types';
 import { WorkCard } from './WorkCard';
 
 interface WorksViewProps {
@@ -8,9 +8,19 @@ interface WorksViewProps {
   initialQuery?: string;
 }
 
+type FormFilter = 'all' | 'ink' | 'stele';
+type SortMode = 'default' | 'year' | 'glyphs';
+
+function parseYearNum(w: Work): number {
+  return typeof w.year === 'number' ? w.year : 9999;
+}
+
 export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [scriptFilter, setScriptFilter] = useState<ScriptCode | 'all'>('all');
+  const [authorFilter, setAuthorFilter] = useState<string>('all');
+  const [formFilter, setFormFilter] = useState<FormFilter>('all');
+  const [sortBy, setSortBy] = useState<SortMode>('default');
 
   useEffect(() => {
     setQuery(initialQuery);
@@ -24,10 +34,40 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
     return SCRIPT_ORDER.filter((s) => set.has(s));
   }, [data.works]);
 
-  const filtered = useMemo(
-    () => searchWorks(data.works, data.authorMap, query, scriptFilter),
-    [data.works, data.authorMap, query, scriptFilter],
-  );
+  const authorOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const w of data.works) {
+      counts.set(w.author, (counts.get(w.author) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([id, count]) => ({
+        id,
+        name: data.authorMap.get(id)?.name ?? id,
+        count,
+      }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-Hant'));
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    let list = searchWorks(data.works, data.authorMap, query, scriptFilter);
+    if (authorFilter !== 'all') {
+      list = list.filter((w) => w.author === authorFilter);
+    }
+    if (formFilter === 'ink') {
+      list = list.filter((w) => w.form === '墨跡');
+    } else if (formFilter === 'stele') {
+      list = list.filter((w) => w.form !== '墨跡');
+    }
+    if (sortBy === 'year') {
+      list = list.slice().sort((a, b) => parseYearNum(a) - parseYearNum(b));
+    } else if (sortBy === 'glyphs') {
+      list = list.slice().sort((a, b) => b.glyphCount - a.glyphCount);
+    }
+    return list;
+  }, [data.works, data.authorMap, query, scriptFilter, authorFilter, formFilter, sortBy]);
+
+  const hasActiveFilters =
+    Boolean(query.trim()) || scriptFilter !== 'all' || authorFilter !== 'all' || formFilter !== 'all';
 
   return (
     <div>
@@ -55,23 +95,87 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
         </div>
       </div>
 
-      {availableScripts.length > 1 && (
-        <div class="chip-row">
+      <div class="works-filter-bar">
+        {availableScripts.length > 1 && (
+          <div class="works-filter-group">
+            <button
+              type="button"
+              class={`chip ${scriptFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setScriptFilter('all')}
+            >
+              全部書體
+            </button>
+            {availableScripts.map((s) => (
+              <button
+                key={s}
+                type="button"
+                class={`chip ${scriptFilter === s ? 'active' : ''}`}
+                onClick={() => setScriptFilter(s)}
+              >
+                {SCRIPT_LABELS[s]}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div class="works-filter-controls">
+          <div class="segmented" role="group" aria-label="形制篩選">
+            <button
+              type="button"
+              class={formFilter === 'all' ? 'active' : ''}
+              onClick={() => setFormFilter('all')}
+            >
+              全部
+            </button>
+            <button
+              type="button"
+              class={formFilter === 'ink' ? 'active' : ''}
+              onClick={() => setFormFilter('ink')}
+            >
+              墨跡
+            </button>
+            <button
+              type="button"
+              class={formFilter === 'stele' ? 'active' : ''}
+              onClick={() => setFormFilter('stele')}
+            >
+              碑帖
+            </button>
+          </div>
+
+          <label class="works-sort">
+            <span>排序</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy((e.currentTarget as HTMLSelectElement).value as SortMode)}
+              aria-label="字帖排序方式"
+            >
+              <option value="default">預設</option>
+              <option value="year">年代先後</option>
+              <option value="glyphs">字數多寡</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {authorOptions.length > 1 && (
+        <div class="chip-row chip-row-scroll" aria-label="書家篩選">
+          <span class="chip-label">書家：</span>
           <button
             type="button"
-            class={`chip ${scriptFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setScriptFilter('all')}
+            class={`chip ${authorFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setAuthorFilter('all')}
           >
-            全部
+            全部 {data.works.length}
           </button>
-          {availableScripts.map((s) => (
+          {authorOptions.map((a) => (
             <button
-              key={s}
+              key={a.id}
               type="button"
-              class={`chip ${scriptFilter === s ? 'active' : ''}`}
-              onClick={() => setScriptFilter(s)}
+              class={`chip ${authorFilter === a.id ? 'active' : ''}`}
+              onClick={() => setAuthorFilter(a.id)}
             >
-              {SCRIPT_LABELS[s]}
+              {a.name} {a.count}
             </button>
           ))}
         </div>
@@ -84,8 +188,23 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
 
       {filtered.length === 0 ? (
         <div class="state-box">
-          <h3>找不到符合「{query}」的字帖</h3>
-          <p>請試試書法家本名、字號或字帖簡稱。</p>
+          <h3>找不到符合條件的字帖</h3>
+          <p>請調整書家、書體或形制篩選條件，或清除搜尋關鍵字。</p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              class="btn-outline"
+              style={{ marginTop: '12px', height: '36px', padding: '0 14px' }}
+              onClick={() => {
+                setQuery('');
+                setScriptFilter('all');
+                setAuthorFilter('all');
+                setFormFilter('all');
+              }}
+            >
+              重設篩選
+            </button>
+          )}
         </div>
       ) : (
         <div class="works-grid">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { glyphImageUrl, isCjkChar, searchChar } from '../lib/data';
+import { glyphImageUrl, isCjkChar, isLightPaperWork, searchChar } from '../lib/data';
 import { computeInkOffset } from '../lib/inkCenter';
 import { navigate } from '../lib/router';
 import { glyphKey } from '../lib/storage';
@@ -58,6 +58,8 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
   const [scriptFilter, setScriptFilter] = useState<ScriptFilter>('all');
   const [authorPref, setAuthorPref] = useState<string>('auto');
   const [vertical, setVertical] = useState(false);
+  const [cellSize, setCellSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [cleanMode, setCleanMode] = useState(false);
   const [candMap, setCandMap] = useState<Map<string, Cand[]>>(new Map());
   const [loading, setLoading] = useState(false);
   const [picks, setPicks] = useState<Record<string, string>>({});
@@ -386,6 +388,25 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
             直排
           </button>
         </div>
+        <div class="segmented" role="group" aria-label="預覽字格大小">
+          {(['sm', 'md', 'lg'] as const).map((sz) => (
+            <button
+              key={sz}
+              type="button"
+              class={cellSize === sz ? 'active' : ''}
+              onClick={() => setCellSize(sz)}
+            >
+              {sz === 'sm' ? '小' : sz === 'md' ? '中' : '大'}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          class={`chip ${cleanMode ? 'active' : ''}`}
+          onClick={() => setCleanMode((v) => !v)}
+        >
+          {cleanMode ? '✓ 已隱藏角標' : '隱藏角標'}
+        </button>
       </div>
 
       {loading && (
@@ -425,7 +446,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
             )}
           </div>
 
-          <div class={`collect-board ${vertical ? 'vertical' : 'horizontal'}`}>
+          <div class={`collect-board ${vertical ? 'vertical' : 'horizontal'} size-${cellSize} ${cleanMode ? 'clean' : ''}`}>
             {cells.map((line, li) => (
               <div key={li} class="collect-line">
                 {line.map((c) => {
@@ -446,7 +467,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                     <button
                       key={c.key}
                       type="button"
-                      class={`collect-cell ${isFill ? 'fill' : ''}`}
+                      class={`collect-cell ${isFill ? 'fill' : ''} ${isLightPaperWork(work) ? 'light-paper' : ''}`}
                       title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${SCRIPT_LABELS[g.script]}・點擊選擇其他字體`}
                       onClick={() => {
                         setPickerScript(scriptFilter !== 'all' && c.cands.length > 0 ? scriptFilter : 'all');
@@ -565,7 +586,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                           setPickerKey(null);
                         }}
                       >
-                        <div class="glyph-thumb">
+                        <div class={`glyph-thumb ${isLightPaperWork(work) ? 'light-paper' : ''}`}>
                           <img src={glyphImageUrl(g.work, g.seq)} alt={cell.char} loading="lazy" />
                           {selected && <span class="collect-picker-badge">目前</span>}
                           {g.char !== cell.char && (

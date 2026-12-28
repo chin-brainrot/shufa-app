@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { glyphImageUrl } from '../lib/data';
+import { glyphImageUrl, isLightPaperWork } from '../lib/data';
 import {
   cacheSavedListsOffline,
   cacheWorkOffline,
@@ -149,7 +149,7 @@ function GlyphListPanel({ data, tab }: { data: AppData; tab: ListName }) {
           return (
             <div key={`${g.work}:${g.seq}`} class="glyph-card mine-card">
               <button type="button" class="mine-card-main" onClick={() => setSelected(g)}>
-                <div class="glyph-thumb">
+                <div class={`glyph-thumb ${isLightPaperWork(work) ? 'light-paper' : ''}`}>
                   <img src={glyphImageUrl(g.work, g.seq)} alt={g.char} loading="lazy" />
                   <span class="glyph-variant-tag">{g.char}</span>
                 </div>
@@ -479,7 +479,7 @@ function ReportsPanel({ data }: { data: AppData }) {
             <div key={`${r.work}:${r.seq}`} class="report-row">
               <button
                 type="button"
-                class="report-thumb"
+                class={`report-thumb ${isLightPaperWork(work) ? 'light-paper' : ''}`}
                 onClick={() => navigate({ name: 'work', workId: r.work, page: r.page, seq: r.seq })}
                 title="在字帖中檢視"
               >

@@ -1,4 +1,4 @@
-import { dataUrl } from '../lib/data';
+import { dataUrl, isLightPaperWork } from '../lib/data';
 import { navigate } from '../lib/router';
 import { SCRIPT_LABELS, type Author, type Work } from '../types';
 
@@ -8,13 +8,16 @@ interface WorkCardProps {
 }
 
 export function WorkCard({ work, author }: WorkCardProps) {
+  const lightPaper = isLightPaperWork(work);
+  const formLabel = work.form === '墨跡' ? '墨跡' : '拓本';
+
   return (
     <button
       type="button"
       class="work-card"
       onClick={() => navigate({ name: 'work', workId: work.id, page: 1 })}
     >
-      <div class="work-cover">
+      <div class={`work-cover ${lightPaper ? 'light-paper' : ''}`}>
         <img src={dataUrl(work.cover)} alt={work.title} loading="lazy" />
       </div>
       <div class="work-info">
@@ -32,6 +35,7 @@ export function WorkCard({ work, author }: WorkCardProps) {
               {SCRIPT_LABELS[s]}
             </span>
           ))}
+          <span class={`form-badge ${work.form === '墨跡' ? 'ink' : 'rubbing'}`}>{formLabel}</span>
           <span>{work.pages.length} 頁</span>
           <span>・</span>
           <span>{work.glyphCount.toLocaleString()} 字</span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { glyphImageUrl, loadWorkGlyphs, pageImageUrl } from '../lib/data';
+import { glyphImageUrl, isLightPaperWork, loadWorkGlyphs, pageImageUrl } from '../lib/data';
 import { cacheWorkOffline, useOfflineWorks, type CacheProgress } from '../lib/offline';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
@@ -355,30 +355,42 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
 
         {selectedGlyph && (
           <aside class="reader-inspector" aria-label="單字釋文">
-            <div class="inspector-thumb">
-              <img
-                src={glyphImageUrl(work.id, selectedGlyph.seq)}
-                alt={`${work.title} ${selectedGlyph.char}`}
-              />
+            <div class="inspector-header-row">
+              <div class={`inspector-thumb ${isLightPaperWork(work) ? 'light-paper' : ''}`}>
+                <img
+                  src={glyphImageUrl(work.id, selectedGlyph.seq)}
+                  alt={`${work.title} ${selectedGlyph.char}`}
+                />
+              </div>
+              <div class="inspector-head-meta">
+                <div class="inspector-char-row">
+                  <span class="inspector-char">{selectedGlyph.char}</span>
+                  <span class="script-badge">{SCRIPT_LABELS[selectedGlyph.script]}</span>
+                </div>
+                <div class="inspector-sub">
+                  第 {selectedGlyph.page} 頁・第 {selectedGlyph.seq} 字
+                </div>
+                {selectedGlyph.hidden && (
+                  <div class="inspector-note">
+                    原拓殘缺、模糊或受遮蔽（不列入單字搜尋）
+                  </div>
+                )}
+                {reportedSeqSet.has(selectedGlyph.seq) && (
+                  <div class="inspector-note">
+                    你已回報此字（本機搜尋已隱藏）
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                class="inspector-close"
+                onClick={() => setSelectedSeq(null)}
+                aria-label="關閉釋文面板"
+              >
+                ×
+              </button>
             </div>
-            <div class="inspector-info">
-              <div class="inspector-char-row">
-                <span class="inspector-char">{selectedGlyph.char}</span>
-                <span class="script-badge">{SCRIPT_LABELS[selectedGlyph.script]}</span>
-              </div>
-              <div class="inspector-sub">
-                第 {selectedGlyph.page} 頁・第 {selectedGlyph.seq} 字
-              </div>
-              {selectedGlyph.hidden && (
-                <div class="inspector-note">
-                  原拓殘缺、模糊或受遮蔽（不列入單字搜尋）
-                </div>
-              )}
-              {reportedSeqSet.has(selectedGlyph.seq) && (
-                <div class="inspector-note">
-                  你已回報此字（本機搜尋已隱藏）
-                </div>
-              )}
+            <div class="inspector-footer-actions">
               <div class="inspector-actions-save">
                 <button
                   type="button"
@@ -438,13 +450,6 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                   onClick={() => setShowReport(true)}
                 >
                   {reportedSeqSet.has(selectedGlyph.seq) ? '已報錯' : '⚑ 報錯'}
-                </button>
-                <button
-                  type="button"
-                  class="btn-outline"
-                  onClick={() => setSelectedSeq(null)}
-                >
-                  關閉
                 </button>
               </div>
             </div>

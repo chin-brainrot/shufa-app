@@ -29,6 +29,12 @@ export function pageImageUrl(workId: string, pageNum: number): string {
   return dataUrl(`works/${workId}/pages/p${padded}.webp`);
 }
 
+/** 判斷字帖單字圖是否為淺紙底黑字（墨跡或白底印本），用於切換背景底色與臨帖反白邏輯 */
+export function isLightPaperWork(work?: { id: string; form: string } | null): boolean {
+  if (!work) return false;
+  return work.form === '墨跡' || work.id === 'yanta-shengjiaoxu';
+}
+
 export function charToCode(ch: string): string {
   const cp = ch.codePointAt(0);
   if (cp === undefined) return '';

@@ -340,5 +340,34 @@
     "license": "Public Domain",
     "holder": "北京故宮博物院藏",
     "retrieved": "2026-12-28"
+  },
+  {
+    "work": "baizhongyue",
+    "work_id": "baizhongyue",
+    "title": "拜中嶽命詩帖",
+    "author": "mi-fu",
+    "collection": "北京故宮博物院",
+    "license": "Public Domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E8%8A%BE%E8%A1%8C%E4%B9%A6%E6%8B%9C%E4%B8%AD%E5%B2%B3%E5%91%BD%E8%AF%97%E5%B8%96%E5%8D%B7.png",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/%E7%B1%B3%E8%8A%BE%E8%A1%8C%E4%B9%A6%E6%8B%9C%E4%B8%AD%E5%B2%B3%E5%91%BD%E8%AF%97%E5%B8%96%E5%8D%B7.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "commons_title": "File:米芾行书拜中岳命诗帖卷.png",
+    "width": 22968,
+    "height": 2160,
+    "downloaded": "2026-12-28",
+    "url": "https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E8%8A%BE%E8%A1%8C%E4%B9%A6%E6%8B%9C%E4%B8%AD%E5%B2%B3%E5%91%BD%E8%AF%97%E5%B8%96%E5%8D%B7.png"
+  },
+  {
+    "work": "duojinglou",
+    "work_id": "duojinglou",
+    "title": "多景樓詩冊",
+    "author": "mi-fu",
+    "collection": "上海博物館",
+    "license": "Public Domain",
+    "source_url": "https://commons.wikimedia.org/wiki/Category:%E7%B1%B3%E8%8A%BE%E8%A1%8C%E4%B9%A6%E5%A4%9A%E6%99%AF%E6%A5%BC%E8%AF%97%E5%86%8C",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/%E7%B1%B3%E8%8A%BE_%E8%A1%8C%E4%B9%A6%E5%A4%9A%E6%99%AF%E6%A5%BC%E8%AF%97%E5%86%8C_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "commons_title": "Category:米芾行书多景楼诗册",
+    "pages": 11,
+    "downloaded": "2026-12-28",
+    "url": "https://commons.wikimedia.org/wiki/Category:%E7%B1%B3%E8%8A%BE%E8%A1%8C%E4%B9%A6%E5%A4%9A%E6%99%AF%E6%A5%BC%E8%AF%97%E5%86%8C"
   }
 ]

@@ -507,7 +507,7 @@ def export_work(
     if not first_src.exists():
         first_src = raw_pages_dir / "p001.png"
     first_im = Image.open(first_src).convert("RGB")
-    is_dark_rubbing = float(np.median(np.array(first_im.convert("L")))) < 128.0
+    is_dark_rubbing = (form != "墨跡") and (float(np.median(np.array(first_im.convert("L")))) < 128.0)
     use_grayscale = is_dark_rubbing or form in ("碑", "帖")
 
     if page_max_edge is None:

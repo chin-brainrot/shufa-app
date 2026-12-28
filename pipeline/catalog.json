@@ -834,5 +834,80 @@
       "Wikimedia Commons"
     ],
     "notes": "14 張全解析接圖於行間空白精確分切為 14 頁 114 欄，逐欄錨點對位並全檢全部 12 張對照表；隱藏 27 個連筆／偏移字框與 1 處原蹟點去誤字，880 字秀潤明代吳門行書全數可用"
+  },
+  {
+    "id": "shichenbei",
+    "title": "史晨碑",
+    "aliases": [
+      "漢史晨碑",
+      "史晨前後碑",
+      "魯相史晨祀孔子奏銘"
+    ],
+    "author": "han-anon",
+    "year": 169,
+    "form": "碑",
+    "scripts": [
+      "li"
+    ],
+    "edition": "台北國立故宮博物院藏漢史晨碑冊（NPM-故帖000069）",
+    "approxChars": 861,
+    "difficulty": 1,
+    "phase": 14,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "漢隸名碑；65 張純黑拓本半頁 3×5 格逐欄對位（不含末頁張祖翼跋），全部 12 張對照表逐格全檢零偏移，隱藏 83 個石裂剝蝕字框，861 字清晰漢隸全數可用"
+  },
+  {
+    "id": "dongqichang-zishushi",
+    "title": "自書詩帖",
+    "aliases": [
+      "董其昌自書詩帖",
+      "明董其昌自書詩帖",
+      "自書詩卷"
+    ],
+    "author": "dong-qichang",
+    "year": 1609,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明董其昌自書詩帖卷（萬曆三十七年，NPM-故書000435）",
+    "approxChars": 478,
+    "difficulty": 2,
+    "phase": 14,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "20 張全解析絹本接圖無縫拼接分 15 頁 104 欄（不含卷尾小赤壁跋），逐欄錨點對位並全檢全部 7 張對照表；隱藏 60 個印遮／點去／旁註與局部偏移字框，478 字明代松江派行書全數可用"
+  },
+  {
+    "id": "zixutie",
+    "title": "自敘帖",
+    "aliases": [
+      "懷素自敘帖",
+      "唐懷素自敘帖",
+      "自叙帖"
+    ],
+    "author": "huai-su",
+    "year": 777,
+    "form": "墨跡",
+    "scripts": [
+      "cao"
+    ],
+    "edition": "台北國立故宮博物院藏唐懷素自敘帖卷（大曆十二年，NPM-故書000062）",
+    "approxChars": 577,
+    "difficulty": 3,
+    "phase": 14,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "中華第一草書；20 張全解析原卷接圖無縫拼接分 18 頁 124 欄（不含李東陽篆引首與宋元明題跋），頁鎖定動態規劃切字並全檢全部 9 張對照表；隱藏 123 個連筆纏繞／印遮／裁缺字框，577 字狂草真蹟全數可用"
   }
 ]

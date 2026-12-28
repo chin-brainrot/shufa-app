@@ -1298,5 +1298,48 @@
       "Wikimedia Commons"
     ],
     "notes": "解鎖初唐名家陸柬之！台北故宮高解析 Set B 10 幅 IIIF 原圖無縫拼接分 12 頁 144 行，承蘭亭與虞世南筆意，全數 1,642 字通過實出 WebP 對照表逐格全檢"
+  },
+  {
+    "id": "nongfangshi",
+    "title": "穠芳詩帖",
+    "author": "zhao-ji",
+    "dynasty": "北宋",
+    "year": "約1110年",
+    "scripts": [
+      "kai"
+    ],
+    "form": "墨跡",
+    "edition": "台北國立故宮博物院藏墨蹟本（瘦金體）",
+    "phase": 23,
+    "status": "done"
+  },
+  {
+    "id": "boyuantie",
+    "title": "伯遠帖",
+    "author": "wang-xun",
+    "dynasty": "東晉",
+    "year": "約380年代",
+    "scripts": [
+      "xing"
+    ],
+    "form": "墨跡",
+    "edition": "北京故宮博物院藏墨蹟本（三希之一）",
+    "phase": 23,
+    "status": "done"
+  },
+  {
+    "id": "zhongqiutie",
+    "title": "中秋帖",
+    "author": "wang-xianzhi",
+    "dynasty": "東晉",
+    "year": "約380年代",
+    "scripts": [
+      "xing",
+      "cao"
+    ],
+    "form": "墨跡",
+    "edition": "北京故宮博物院藏墨蹟本（三希之一）",
+    "phase": 23,
+    "status": "done"
   }
 ]

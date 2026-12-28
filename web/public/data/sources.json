@@ -475,5 +475,29 @@
     "work": "lujianzhi-wenfu",
     "provider": "台北國立故宮博物院 Open Data / Wikimedia Commons",
     "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000057_%E5%94%90%E9%99%B8%E6%9F%AC%E4%B9%8B%E6%96%87%E8%B3%A6_%E5%8D%B7.pdf"
+  },
+  {
+    "work": "nongfangshi",
+    "edition": "台北國立故宮博物院藏墨蹟本（瘦金體）",
+    "url": "https://commons.wikimedia.org/wiki/File:NPM-%E4%B8%AD%E6%9B%B8000001_%E5%AE%8B%E5%BE%BD%E5%AE%97%E8%A9%A9%E5%B8%96_%E5%8D%B7.pdf",
+    "license": "CC BY 4.0",
+    "holder": "台北國立故宮博物院藏",
+    "retrieved": "2026-12-28"
+  },
+  {
+    "work": "boyuantie",
+    "edition": "北京故宮博物院藏墨蹟本（三希之一）",
+    "url": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E7%8F%A3%E8%A1%8C%E4%B9%A6%E4%BC%AF%E8%BF%9C%E5%B8%96%E5%8D%B7.png",
+    "license": "Public Domain (PD-Art)",
+    "holder": "北京故宮博物院藏",
+    "retrieved": "2026-12-28"
+  },
+  {
+    "work": "zhongqiutie",
+    "edition": "北京故宮博物院藏墨蹟本（三希之一）",
+    "url": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E7%8C%AE%E4%B9%8B%E8%A1%8C%E8%8D%89%E4%B9%A6%E4%B8%AD%E7%A7%8B%E5%B8%96%E5%8D%B7.png",
+    "license": "Public Domain (PD-Art)",
+    "holder": "北京故宮博物院藏",
+    "retrieved": "2026-12-28"
   }
 ]

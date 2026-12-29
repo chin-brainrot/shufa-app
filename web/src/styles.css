@@ -59,11 +59,9 @@ button {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(246, 241, 231, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
-  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
 }
 
 .topbar-inner {

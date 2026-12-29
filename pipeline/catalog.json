@@ -1856,5 +1856,54 @@
     "status": "done",
     "sourceHints": "國立故宮博物院 Open Data（CC BY 4.0，故帖000110）",
     "notes": "東漢永壽二年（156）立於山東曲阜孔廟，記魯相韓勅造立孔廟禮器與修葺孔廟事。筆法瘦勁方折、波磔精嚴，歷代譽為「漢隸第一」，本版本收錄臺北故宮藏整紙拓本碑陽正文及銘辭。"
+  },
+  {
+    "id": "hanrenming",
+    "title": "聞熹長韓仁銘",
+    "aliases": [
+      "韓仁銘",
+      "漢聞熹長韓仁銘",
+      "漢循吏故聞熹長韓仁銘"
+    ],
+    "author": "han-anon",
+    "year": "175",
+    "form": "碑拓",
+    "scripts": [
+      "li",
+      "zhuan"
+    ],
+    "edition": "明拓本冊（台北故宮藏，何紹基舊藏）",
+    "approxChars": 147,
+    "difficulty": "中級",
+    "phase": 27,
+    "status": "ready",
+    "sourceHints": [
+      "國立故宮博物院 贈拓000342"
+    ],
+    "notes": "東漢靈帝熹平四年（175年）刻，隸書樸厚端方，含十字篆額，為漢隸名品。"
+  },
+  {
+    "id": "zhaomengfu-zhuanqianwen",
+    "title": "篆書千文卷",
+    "aliases": [
+      "趙孟頫篆書千字文",
+      "篆書千字文",
+      "千字文"
+    ],
+    "author": "zhao-mengfu",
+    "year": "1299",
+    "form": "墨跡",
+    "scripts": [
+      "zhuan"
+    ],
+    "edition": "紙本墨跡卷（台北故宮藏，大德三年書）",
+    "approxChars": 984,
+    "difficulty": "中級",
+    "phase": 27,
+    "status": "ready",
+    "sourceHints": [
+      "國立故宮博物院 故書000416"
+    ],
+    "notes": "元成宗大德三年（1299年）趙孟頫以小篆書千字文，烏絲欄界格齊整，筆畫圓勁清朗（卷中自脫「省躬譏誡…」十六字，實存九百八十四字），為極佳小篆墨跡範本。"
   }
 ]

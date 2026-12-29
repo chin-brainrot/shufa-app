@@ -666,5 +666,21 @@
     "license": "CC BY 4.0 (國立故宮博物院 Open Data)",
     "holder": "國立故宮博物院（臺北）",
     "retrieved": "2026-12-28"
+  },
+  {
+    "work": "hanrenming",
+    "source": "國立故宮博物院 Open Data（CC BY 4.0）",
+    "accession": "贈拓000342",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=30715&dep=P&mode=full",
+    "commons_url": "https://commons.wikimedia.org/wiki/File:NPM-%E8%B4%88%E6%8B%93000342_%E6%BC%A2%E8%81%9E%E7%86%B9%E9%95%B7%E9%9F%93%E4%BB%81%E9%8A%98%E6%98%8E%E6%8B%93%E6%9C%AC_%E5%86%8A.pdf",
+    "license": "CC BY 4.0 / Public Domain"
+  },
+  {
+    "work": "zhaomengfu-zhuanqianwen",
+    "source": "國立故宮博物院 Open Data（CC BY 4.0）",
+    "accession": "故書000416",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=721&dep=P&mode=full",
+    "commons_url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000416_%E5%85%83%E8%B6%99%E5%AD%9F%E9%A0%AB%E7%AF%86%E6%9B%B8%E5%8D%83%E6%96%87_%E5%8D%B7.pdf",
+    "license": "CC BY 4.0 / Public Domain"
   }
 ]

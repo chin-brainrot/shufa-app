@@ -8538,5 +8538,47 @@
     ],
     "glyphCount": 507,
     "cover": "glyphs/changshao-songrenci/0001.webp"
+  },
+  {
+    "id": "liqibei",
+    "title": "禮器碑",
+    "aliases": [
+      "漢禮器碑",
+      "韓勅碑",
+      "韓勅造孔廟禮器碑",
+      "魯相韓勅造孔廟禮器碑"
+    ],
+    "author": "han-anon",
+    "compiler": null,
+    "year": "156",
+    "form": "碑拓",
+    "scripts": [
+      "li"
+    ],
+    "edition": "臺北國立故宮博物院藏整紙拓本（故帖000110・碑陽）",
+    "pages": [
+      {
+        "n": 1,
+        "w": 1600,
+        "h": 1216
+      },
+      {
+        "n": 2,
+        "w": 1600,
+        "h": 1216
+      },
+      {
+        "n": 3,
+        "w": 1600,
+        "h": 1216
+      },
+      {
+        "n": 4,
+        "w": 1600,
+        "h": 1216
+      }
+    ],
+    "glyphCount": 393,
+    "cover": "glyphs/liqibei/0001.webp"
   }
 ]

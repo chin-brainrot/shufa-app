@@ -657,5 +657,14 @@
     "url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000152_%E5%AE%8B%E5%B8%B8%E6%9D%93%E7%AF%86%E6%9B%B8%E5%AE%8B%E4%BA%BA%E8%A9%9E_%E5%86%8A.pdf",
     "holder": "台北國立故宮博物院藏",
     "retrieved": "2026-12-29"
+  },
+  {
+    "work": "liqibei",
+    "edition": "東漢《禮器碑》（國立故宮博物院藏・故帖000110）",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=14964&dep=P&mode=full",
+    "commonsUrl": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E5%B8%96000110_%E6%BC%A2%E7%A6%AE%E5%99%A8%E7%A2%91_%E4%B8%80_%E8%BB%B8.pdf",
+    "license": "CC BY 4.0 (國立故宮博物院 Open Data)",
+    "holder": "國立故宮博物院（臺北）",
+    "retrieved": "2026-12-28"
   }
 ]

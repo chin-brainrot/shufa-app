@@ -682,5 +682,13 @@
     "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=721&dep=P&mode=full",
     "commons_url": "https://commons.wikimedia.org/wiki/File:NPM-%E6%95%85%E6%9B%B8000416_%E5%85%83%E8%B6%99%E5%AD%9F%E9%A0%AB%E7%AF%86%E6%9B%B8%E5%8D%83%E6%96%87_%E5%8D%B7.pdf",
     "license": "CC BY 4.0 / Public Domain"
+  },
+  {
+    "work": "heshaoji-shichenbei",
+    "source": "國立故宮博物院 Open Data（CC BY 4.0）",
+    "accession": "贈書000199",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32176&dep=P&mode=full",
+    "commons_url": "https://commons.wikimedia.org/wiki/File:NPM-%E8%B4%88%E6%9B%B8000199_%E6%B8%85%E4%BD%95%E7%B4%B9%E5%9F%BA%E8%87%A8%E5%8F%B2%E6%99%A8%E7%A2%91_%E5%86%8A.pdf",
+    "license": "CC BY 4.0 / Public Domain"
   }
 ]

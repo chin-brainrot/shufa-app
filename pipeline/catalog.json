@@ -1471,5 +1471,239 @@
       "Wikimedia Commons"
     ],
     "notes": "清初玉箸篆代表作（乾隆四年 1739 年），台北故宮全解析 CC BY 4.0（NPM-故書000791）；收錄全部十鼓 13 葉 10×5 格共 622 個清晰篆書單字（排除十處鼓號「右一」至「右十」與跋文），並完成 100% 實出 WebP 逐格全檢"
+  },
+  {
+    "id": "zhangruitu-houchibifu",
+    "title": "書後赤壁賦冊",
+    "aliases": [
+      "張瑞圖後赤壁賦",
+      "後赤壁賦冊",
+      "明張瑞圖書後赤壁賦"
+    ],
+    "author": "zhang-ruitu",
+    "year": 1627,
+    "form": "墨跡",
+    "scripts": [
+      "cao",
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明張瑞圖書後赤壁賦冊（天啟七年，NPM-故書000359）",
+    "approxChars": 369,
+    "difficulty": 3,
+    "phase": 29,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "晚明四大書家張瑞圖天啟丁卯（1627）代表作，台北故宮全解析 CC BY 4.0（NPM-故書000359）；15 開共 369 字（含題名與「天啟丁卯果亭山人圖書」落款），方硬側鋒轉折峭拔，100% 實出 WebP 逐格全檢"
+  },
+  {
+    "id": "xuwei-shitie",
+    "title": "詩帖並書評冊",
+    "aliases": [
+      "徐渭詩帖並書評",
+      "徐渭書評",
+      "明徐渭詩帖並書評冊"
+    ],
+    "author": "xu-wei",
+    "year": 1570,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明徐渭詩帖並書評冊（隆慶庚午，NPM-故書000639）",
+    "approxChars": 391,
+    "difficulty": 3,
+    "phase": 30,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "明代青藤道人徐渭隆慶庚午（1570）行書名蹟，台北故宮全解析 CC BY 4.0（NPM-故書000639）；前二開錄《俠客》《麗人》《才子》《酒徒》四首五言詩，後五開為評點蘇黃米蔡趙倪索靖之著名《書評》，100% 實出 WebP 逐格全檢"
+  },
+  {
+    "id": "tangyin-suibi",
+    "title": "隨筆冊（二）",
+    "aliases": [
+      "唐寅隨筆冊",
+      "唐伯虎隨筆",
+      "明唐寅隨筆（二）冊",
+      "友松歌",
+      "不夢窩記"
+    ],
+    "author": "tang-yin",
+    "year": 1520,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "台北國立故宮博物院藏明唐寅《隨筆（二）》冊（NPM-故書000630）",
+    "approxChars": 2278,
+    "difficulty": 3,
+    "phase": 31,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "明代唐寅晚年小行書佳作（內含正德庚辰 1520 年春詩作），台北故宮全解析 CC BY 4.0（NPM-故書000630）；收錄全冊 13 開 21 則詩文共 2,278 個行書單字（排除重文符號「:」），並完成 100% 實出 WebP 逐格全檢"
+  },
+  {
+    "id": "wangchong-zhenxingcao",
+    "title": "真行草書冊（九）",
+    "aliases": [
+      "王寵小楷冊",
+      "王寵臨魏晉小楷",
+      "薦季直表",
+      "力命帖",
+      "東方朔像贊",
+      "黃庭經",
+      "曹娥碑",
+      "洛神十三行"
+    ],
+    "author": "wang-chong",
+    "year": 1528,
+    "form": "墨跡",
+    "scripts": [
+      "kai"
+    ],
+    "edition": "台北國立故宮博物院藏明王寵《真行草書（九）》冊（NPM-故書000193）",
+    "approxChars": 2855,
+    "difficulty": 3,
+    "phase": 32,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data",
+      "Wikimedia Commons"
+    ],
+    "notes": "明代王寵小楷代表作，精臨魏晉六大經典小楷（薦季直表、力命帖、東方朔像贊、黃庭經、孝女曹娥碑、洛神十三行），台北故宮全解析 CC BY 4.0（NPM-故書000193）；收錄全冊 12 開共 2,855 個清晰小楷單字，並完成 100% 實出 WebP 逐格全檢"
+  },
+  {
+    "id": "shenzhou-zhongqiushi",
+    "title": "書中秋詩卷",
+    "aliases": [
+      "明沈周書中秋詩卷",
+      "中秋詩卷",
+      "八月十四夜同浦舒庵賞月"
+    ],
+    "author": "shen-zhou",
+    "year": 1489,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "國立故宮博物院藏明沈周《書中秋詩》卷（故書000421）",
+    "approxChars": 219,
+    "difficulty": 2,
+    "phase": 33,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data"
+    ],
+    "notes": "明沈周六十三歲行書墨跡代表作，書於弘治己酉（1489）八月望後雙峨樓，僅收錄沈周本幅（不含張瑞圖引首及宋鴻草書和詩題跋）。"
+  },
+  {
+    "id": "xingtong-caoshugushi",
+    "title": "草書古詩卷",
+    "aliases": [
+      "明邢侗草書古詩卷",
+      "草書古詩",
+      "洛陽三月東風起"
+    ],
+    "author": "xing-tong",
+    "year": 1590,
+    "form": "墨跡",
+    "scripts": [
+      "cao"
+    ],
+    "edition": "國立故宮博物院藏明邢侗《草書古詩》卷（故書000121）",
+    "approxChars": 219,
+    "difficulty": 4,
+    "phase": 34,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data"
+    ],
+    "notes": "晚明四大家邢侗（字子愿）狂草代表作，筆勢飛動連綿，僅收錄邢侗本幅（不含清高士奇行書題跋）。"
+  },
+  {
+    "id": "zhangzhao-shitie",
+    "title": "書詩帖冊",
+    "aliases": [
+      "清張照書詩帖冊",
+      "張照書詩帖",
+      "書詩帖"
+    ],
+    "author": "zhang-zhao",
+    "year": 1744,
+    "form": "墨跡",
+    "scripts": [
+      "xing"
+    ],
+    "edition": "國立故宮博物院藏清張照《書詩帖》冊（故書000694）",
+    "approxChars": 470,
+    "difficulty": 2,
+    "phase": 35,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data"
+    ],
+    "notes": "清代名臣書家張照（字得天）乾隆甲子（1744）行楷代表作，共十二開錄五言絕句二十三首並款識，用筆流美沉著，結體端嚴兼具董、米遺意。"
+  },
+  {
+    "id": "wangjie-linshupu",
+    "title": "臨書譜冊",
+    "aliases": [
+      "清王杰臨書譜冊",
+      "王杰臨書譜",
+      "臨孫過庭書譜"
+    ],
+    "author": "wang-jie",
+    "year": 1775,
+    "form": "墨跡",
+    "scripts": [
+      "cao",
+      "kai"
+    ],
+    "edition": "國立故宮博物院藏清王杰《臨書譜》冊（故書000861）",
+    "approxChars": 667,
+    "difficulty": 3,
+    "phase": 36,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data"
+    ],
+    "notes": "清代狀元名臣王杰（字偉人）節臨唐孫過庭《書譜》八開冊頁，正文為精工草書（656字），冊末款識「節孫過庭書譜 臣王杰敬臨」為端秀小楷（11字）。"
+  },
+  {
+    "id": "zhuyunming-shihan",
+    "title": "詩翰卷",
+    "aliases": [
+      "明祝允明詩翰卷",
+      "祝允明詩翰",
+      "祝枝山詩翰卷",
+      "北邙行",
+      "丹陽曉發",
+      "靜女歎",
+      "眼兒媚"
+    ],
+    "author": "zhu-yunming",
+    "year": 1507,
+    "form": "墨跡",
+    "scripts": [
+      "xing",
+      "cao"
+    ],
+    "edition": "國立故宮博物院藏明祝允明《詩翰》卷（故書000095）",
+    "approxChars": 913,
+    "difficulty": 3,
+    "phase": 37,
+    "status": "done",
+    "sourceHints": [
+      "台北故宮 Open Data"
+    ],
+    "notes": "明祝允明傳世行草詩翰合卷（收錄弘治丙辰至正德丁卯間十件本幅詩詞墨跡，排除前隔水文徵明題記及拖尾二十家題跋）；全卷 18 幅去重切分共 913 字（行書 809 字、行草書《虞姬曲》104 字），完成 100% 實出 WebP 四輪逐格全檢，並據原蹟校正末幅「五十里」釋文"
   }
 ]

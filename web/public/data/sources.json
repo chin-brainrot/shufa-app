@@ -717,7 +717,8 @@
     "edition": "國立故宮博物院藏明文徵明《四體千文》卷（故書000104）",
     "license": "CC BY 4.0（國立故宮博物院 Open Data）",
     "sourceUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=17588&dep=P&mode=full",
-    "pages": 8
+    "pages": 8,
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=17588&dep=P&mode=full"
   },
   {
     "work": "heshaoji-linxixiasong",
@@ -726,7 +727,8 @@
     "holder": "國立故宮博物院",
     "license": "CC BY 4.0（國立故宮博物院 Open Data）",
     "sourceUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32065&dep=P&mode=full",
-    "objectNumber": "贈書000198N000000000"
+    "objectNumber": "贈書000198N000000000",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32065&dep=P&mode=full"
   },
   {
     "work": "heshaoji-linzhangqianbei",
@@ -735,7 +737,8 @@
     "holder": "國立故宮博物院",
     "license": "CC BY 4.0（國立故宮博物院 Open Data）",
     "sourceUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32277&dep=P&mode=full",
-    "objectNumber": "贈書000290N000000000"
+    "objectNumber": "贈書000290N000000000",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32277&dep=P&mode=full"
   },
   {
     "work": "heshaoji-linshangzunhaozou",
@@ -781,6 +784,7 @@
     "holder": "國立故宮博物院",
     "object_number": "故書000100N000000000",
     "license": "CC BY 4.0（國立故宮博物院 Open Data）",
-    "source_url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2520&dep=P&mode=full"
+    "source_url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2520&dep=P&mode=full",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2520&dep=P&mode=full"
   }
 ]

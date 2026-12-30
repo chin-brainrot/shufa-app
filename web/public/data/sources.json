@@ -697,5 +697,90 @@
     "accession": "蘭千山館寄存・貞元十五年本（千金帖）",
     "url": "https://www.sohu.com/a/322261560_278025",
     "license": "Public Domain (799 CE)"
+  },
+  {
+    "work": "yuananbei",
+    "edition": "國立故宮博物院藏東漢《袁安碑》墨拓本（贈拓000418）",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=34505&dep=P&mode=full",
+    "license": "CC BY 4.0（國立故宮博物院 Open Data）",
+    "holder": "國立故宮博物院",
+    "retrieved": "2026-12-29"
+  },
+  {
+    "work": "wenzhengming-sitiqianwen",
+    "id": "wenzhengming-sitiqianwen",
+    "title": "四體千文卷",
+    "author": "文徵明",
+    "dynasty": "明",
+    "holder": "國立故宮博物院",
+    "objectNumber": "故書000104N000000000",
+    "edition": "國立故宮博物院藏明文徵明《四體千文》卷（故書000104）",
+    "license": "CC BY 4.0（國立故宮博物院 Open Data）",
+    "sourceUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=17588&dep=P&mode=full",
+    "pages": 8
+  },
+  {
+    "work": "heshaoji-linxixiasong",
+    "title": "臨西狹頌冊",
+    "author": "何紹基",
+    "holder": "國立故宮博物院",
+    "license": "CC BY 4.0（國立故宮博物院 Open Data）",
+    "sourceUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32065&dep=P&mode=full",
+    "objectNumber": "贈書000198N000000000"
+  },
+  {
+    "work": "heshaoji-linzhangqianbei",
+    "title": "臨張遷碑冊",
+    "author": "何紹基",
+    "holder": "國立故宮博物院",
+    "license": "CC BY 4.0（國立故宮博物院 Open Data）",
+    "sourceUrl": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=32277&dep=P&mode=full",
+    "objectNumber": "贈書000290N000000000"
+  },
+  {
+    "work": "heshaoji-linshangzunhaozou",
+    "source": "National Palace Museum, Taipei (Open Data)",
+    "object_number": "贈書000196N000000000",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=17541&dep=P&mode=full",
+    "license": "CC BY 4.0",
+    "holder": "國立故宮博物院"
+  },
+  {
+    "work": "yangxian-jiaoshiyilin",
+    "source": "National Palace Museum, Taipei (Open Data)",
+    "object_number": "購書001202N000000000",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=31447&dep=P&mode=full",
+    "license": "CC BY 4.0",
+    "holder": "國立故宮博物院"
+  },
+  {
+    "work": "yuyue-xixiasong",
+    "source": "National Palace Museum, Taipei (Open Data)",
+    "object_number": "購書001117N000000000",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=30962&dep=P&mode=full",
+    "license": "CC BY 4.0",
+    "holder": "國立故宮博物院"
+  },
+  {
+    "work": "dongqichang-linhuaisu",
+    "source": "National Palace Museum, Taipei (Open Data)",
+    "object_number": "故書000443N000000000",
+    "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2686&dep=P&mode=full",
+    "license": "CC BY 4.0",
+    "holder": "國立故宮博物院"
+  },
+  {
+    "work": "zhuyunming-qianwen",
+    "id": "zhuyunming-qianwen",
+    "title": "書千文卷",
+    "author_id": "zhu-yunming",
+    "dynasty": "明",
+    "year": 1523,
+    "script": "cao",
+    "form": "墨跡",
+    "holder": "國立故宮博物院",
+    "object_number": "故書000100N000000000",
+    "license": "CC BY 4.0（國立故宮博物院 Open Data）",
+    "source_url": "https://digitalarchive.npm.gov.tw/opendata/Pub/Detail?id=2520&dep=P&mode=full"
   }
 ]

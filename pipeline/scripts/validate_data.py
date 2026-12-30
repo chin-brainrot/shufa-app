@@ -103,6 +103,13 @@ def main() -> None:
     for idx, group in enumerate(variants.get("groups", [])):
         if len(group) < 2 or len(set(group)) != len(group):
             errors.append(f"variants.json group[{idx}] has duplicates or <2 items: {group}")
+    s2t_map = variants.get("s2t", {})
+    if not isinstance(s2t_map, dict):
+        errors.append("variants.json 's2t' must be an object when present")
+    else:
+        for k, vals in s2t_map.items():
+            if not k or not isinstance(vals, list) or len(vals) == 0 or k in vals:
+                errors.append(f"variants.json s2t[{k!r}] invalid targets: {vals}")
 
     for w in warnings:
         print(f"WARN: {w}")
@@ -115,7 +122,8 @@ def main() -> None:
 
     print(
         f"Validation PASSED: {len(works)} works, {total_visible} visible glyphs, "
-        f"{len(char_files)} char files, {len(sources)} sources, {len(variants.get('groups', []))} variant groups."
+        f"{len(char_files)} char files, {len(sources)} sources, "
+        f"{len(variants.get('groups', []))} variant groups, {len(s2t_map)} s2t rules."
     )
 
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { glyphImageUrl, isCjkChar, isLightPaperWork, searchChar } from '../lib/data';
+import { glyphImageUrl, isCjkChar, isLightPaperWork, loadImageForCanvas, searchChar } from '../lib/data';
 import { computeInkOffset } from '../lib/inkCenter';
 import { navigate } from '../lib/router';
 import { glyphKey } from '../lib/storage';
@@ -7,6 +7,7 @@ import { useModalBehavior } from '../lib/useModal';
 import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type CharGlyphEntry, type ScriptCode } from '../types';
 import { CollectSheetPreview, type SheetCellItem } from './CollectSheetPreview';
+import { PrintPracticeModal, type PrintableGlyphItem } from './PrintPracticeModal';
 
 type Cand = CharGlyphEntry & { char: string };
 type ScriptFilter = ScriptCode | 'all';
@@ -16,41 +17,17 @@ interface CollectViewProps {
   initialQuery?: string;
 }
 
-const EXAMPLES = ['海納百川 有容乃大', '靜以修身\n儉以養德', '山高水長'];
+const EXAMPLES = ['海納百川 有容乃大', '靜以修身\n儉以養德', '一觴一詠\n亦足以暢敘幽情', '天增歲月人增壽\n春滿乾坤福滿門'];
 const SPLIT_RE = /[\s，。；、！？,.;!?：:]+/;
+const PICKER_PAGE_SIZE = 80;
 
 interface Cell {
   key: string;
   char: string;
-  cands: Cand[]; // 依目前篩選與優先順序排序，第一個為預設
+  defaultCand?: Cand;
+  ambiguousSimp: boolean;
+  cands: Cand[]; // 依目前篩選與優先順序排序
   allCands: Cand[]; // 所有書體之可替換選項（依優先順序排序）
-}
-
-function isLightGlyphBackground(img: HTMLImageElement): boolean {
-  try {
-    const w = Math.min(32, img.naturalWidth);
-    const h = Math.min(32, img.naturalHeight);
-    if (!w || !h) return false;
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return false;
-    ctx.drawImage(img, 0, 0, w, h);
-    const d = ctx.getImageData(0, 0, w, h).data;
-    let sum = 0;
-    let cnt = 0;
-    for (let x = 0; x < w; x++) {
-      for (const y of [0, h - 1]) {
-        const p = (y * w + x) * 4;
-        sum += 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
-        cnt++;
-      }
-    }
-    return cnt > 0 && sum / cnt >= 128;
-  } catch {
-    return false;
-  }
 }
 
 export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
@@ -62,11 +39,18 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
   const [vertical, setVertical] = useState(false);
   const [cellSize, setCellSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [cleanMode, setCleanMode] = useState(false);
+  const [avoidRepeat, setAvoidRepeat] = useState(true);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+
   const [candMap, setCandMap] = useState<Map<string, Cand[]>>(new Map());
+  const [ambiguousSet, setAmbiguousSet] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [pickerKey, setPickerKey] = useState<string | null>(null);
   const [pickerScript, setPickerScript] = useState<ScriptFilter>('all');
+  const [pickerAuthor, setPickerAuthor] = useState<string>('all');
+  const [pickerLimit, setPickerLimit] = useState<number>(PICKER_PAGE_SIZE);
+  const [showPrint, setShowPrint] = useState(false);
   const [exporting, setExporting] = useState(false);
   const { toast, showToast } = useToast(2200);
 
@@ -86,20 +70,39 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
     [committed],
   );
 
-  // 載入所需單字
+  // 載入所需單字（優先嚴格雙向異體，僅當該簡體字本身無收錄且屬一簡多繁時才退回擴展並標示提醒）
   useEffect(() => {
     const uniq = Array.from(new Set(lines.flat()));
     if (uniq.length === 0) {
       setCandMap(new Map());
+      setAmbiguousSet(new Set());
       return;
     }
     let cancelled = false;
     setLoading(true);
-    Promise.all(uniq.map((c) => searchChar(c, data))).then((results) => {
+    Promise.all(
+      uniq.map(async (c) => {
+        const strictRes = await searchChar(c, data, { includeS2T: false });
+        if (strictRes.total > 0 || !data.s2tMap.has(c)) {
+          return { ch: c, items: strictRes.groups.flatMap((g) => g.items), ambig: false };
+        }
+        const fallbackRes = await searchChar(c, data, { includeS2T: true });
+        return {
+          ch: c,
+          items: fallbackRes.groups.flatMap((g) => g.items),
+          ambig: fallbackRes.total > 0 && fallbackRes.s2tVariants.length > 1,
+        };
+      }),
+    ).then((results) => {
       if (cancelled) return;
       const m = new Map<string, Cand[]>();
-      results.forEach((r, i) => m.set(uniq[i], r.groups.flatMap((g) => g.items)));
+      const amb = new Set<string>();
+      for (const r of results) {
+        m.set(r.ch, r.items);
+        if (r.ambig) amb.add(r.ch);
+      }
       setCandMap(m);
+      setAmbiguousSet(amb);
       setLoading(false);
     });
     return () => {
@@ -142,8 +145,11 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
     let pref: ScriptCode | null = scriptFilter === 'all' ? null : scriptFilter;
     if (!pref && main) {
       const count = new Map<ScriptCode, number>();
-      for (const list of candMap.values())
-        for (const g of list) if (authorOf(g) === main) count.set(g.script, (count.get(g.script) ?? 0) + 1);
+      for (const list of candMap.values()) {
+        for (const g of list) {
+          if (authorOf(g) === main) count.set(g.script, (count.get(g.script) ?? 0) + 1);
+        }
+      }
       let best = 0;
       count.forEach((n, s) => {
         if (n > best) {
@@ -163,18 +169,54 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
       return 3;
     };
 
-    const sortFn = (a: Cand, b: Cand) => tier(a) - tier(b) || a.work.localeCompare(b.work) || a.seq - b.seq;
+    const sortFn = (a: Cand, b: Cand) =>
+      tier(a) - tier(b) || a.work.localeCompare(b.work) || a.seq - b.seq;
+
+    // 4. 同字求變（avoidRepeat）與隨機換批（shuffleSeed）：於最佳 tier 候選池內輪替不同字形
+    const occCounter = new Map<string, number>();
+    const usedIds = new Set<string>();
 
     const out: Cell[][] = lines.map((line, li) =>
       line.map((ch, ci) => {
         const raw = candMap.get(ch) ?? [];
         const allSorted = raw.slice().sort(sortFn);
         const sorted = filtered(allSorted);
-        return { key: `${li}-${ci}`, char: ch, cands: sorted, allCands: allSorted };
+        const occ = occCounter.get(ch) ?? 0;
+        occCounter.set(ch, occ + 1);
+
+        let defaultCand: Cand | undefined = sorted[0];
+        if (sorted.length > 1 && (avoidRepeat || shuffleSeed > 0)) {
+          const bestTier = tier(sorted[0]);
+          const topPool = sorted.filter((g) => tier(g) === bestTier);
+          if (topPool.length > 1) {
+            const startIdx = ((avoidRepeat ? occ : 0) + shuffleSeed * 3) % topPool.length;
+            let chosen = topPool[startIdx];
+            if (avoidRepeat) {
+              for (let off = 0; off < topPool.length; off++) {
+                const cand = topPool[(startIdx + off) % topPool.length];
+                if (!usedIds.has(glyphKey(cand))) {
+                  chosen = cand;
+                  break;
+                }
+              }
+            }
+            defaultCand = chosen;
+          }
+        }
+        if (defaultCand) usedIds.add(glyphKey(defaultCand));
+
+        return {
+          key: `${li}-${ci}`,
+          char: ch,
+          defaultCand,
+          ambiguousSimp: ambiguousSet.has(ch),
+          cands: sorted,
+          allCands: allSorted,
+        };
       }),
     );
     return { cells: out, mainAuthor: main, preferredScript: pref as ScriptCode | null };
-  }, [lines, candMap, scriptFilter, authorPref, data]);
+  }, [lines, candMap, ambiguousSet, scriptFilter, authorPref, avoidRepeat, shuffleSeed, data]);
 
   // 選項改變時重置手動挑選與彈窗
   useEffect(() => {
@@ -182,13 +224,20 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
     setPickerKey(null);
   }, [committed, scriptFilter, authorPref]);
 
+  function openPickerForCell(cell: Cell) {
+    setPickerScript(scriptFilter !== 'all' && cell.cands.length > 0 ? scriptFilter : 'all');
+    setPickerAuthor('all');
+    setPickerLimit(PICKER_PAGE_SIZE);
+    setPickerKey(cell.key);
+  }
+
   function pickedGlyph(c: Cell): Cand | undefined {
     const pickedId = picks[c.key];
     if (pickedId) {
       const found = c.allCands.find((g) => glyphKey(g) === pickedId);
       if (found) return found;
     }
-    return c.cands[0];
+    return c.defaultCand ?? c.cands[0];
   }
 
   const all = cells.flat();
@@ -205,10 +254,22 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
     return { same, fill, missing };
   }, [all, picks, mainAuthor]);
 
+  const printableItems = useMemo<PrintableGlyphItem[]>(() => {
+    const list: PrintableGlyphItem[] = [];
+    for (const c of all) {
+      const g = pickedGlyph(c);
+      if (g) {
+        list.push({ char: g.char, work: g.work, seq: g.seq, script: g.script });
+      }
+    }
+    return list;
+  }, [all, picks]);
+
   function submit(e?: Event) {
     e?.preventDefault();
     const q = text.trim();
     setCommitted(q);
+    setShuffleSeed(0);
     navigate({ name: 'collect', query: q || undefined }, true);
   }
 
@@ -225,7 +286,10 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
       const gap = 6;
       const cell = Math.max(
         64,
-        Math.min(256, Math.floor((4096 - margin * 2 - gap * (Math.max(cols, rowsN) - 1)) / Math.max(cols, rowsN))),
+        Math.min(
+          256,
+          Math.floor((4096 - margin * 2 - gap * (Math.max(cols, rowsN) - 1)) / Math.max(cols, rowsN)),
+        ),
       );
       const W = margin * 2 + cols * cell + (cols - 1) * gap;
       const H = margin * 2 + rowsN * cell + (rowsN - 1) * gap;
@@ -236,18 +300,9 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
       ctx.fillStyle = '#f6f1e7';
       ctx.fillRect(0, 0, W, H);
 
-      const loadImg = (src: string) =>
-        new Promise<HTMLImageElement | null>((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = src;
-        });
-
       const jobs: Array<Promise<void>> = [];
       rows.forEach((row, li) => {
         row.forEach((c, ci) => {
-          // 橫排：行由上到下、字由左到右；直排：行由右到左、字由上到下
           const col = vertical ? nLines - 1 - li : ci;
           const rw = vertical ? ci : li;
           const x = margin + col * (cell + gap);
@@ -265,13 +320,14 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                 ctx.fillText(c.char, x + cell / 2, y + cell / 2);
                 return;
               }
+              const work = data.workMap.get(g.work);
+              const lightBg = isLightPaperWork(work);
               const src = glyphImageUrl(g.work, g.seq);
-              const img = await loadImg(src);
-              const lightBg = img ? isLightGlyphBackground(img) : data.workMap.get(g.work)?.form === '墨跡';
-              ctx.fillStyle = lightBg ? '#f6f1e7' : '#171513';
+              const img = await loadImageForCanvas(src);
+              ctx.fillStyle = lightBg ? '#f3ece0' : '#171513';
               ctx.fillRect(x, y, cell, cell);
               if (!img) return;
-              const offset = computeInkOffset(img, src);
+              const offset = computeInkOffset(img, src, lightBg);
               const box = cell * 0.9;
               const s = Math.min(box / img.width, box / img.height);
               const w = img.width * s;
@@ -292,9 +348,11 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
 
       const blob: Blob | null = await new Promise((r) => canvas.toBlob(r, 'image/png'));
       if (!blob) throw new Error('無法產生圖片');
-      const file = new File([blob], `集字-${committed.replace(/[^\u3400-\u9fff]/g, '').slice(0, 12)}.png`, {
-        type: 'image/png',
-      });
+      const file = new File(
+        [blob],
+        `集字-${committed.replace(/[^\u3400-\u9fff]/g, '').slice(0, 12)}.png`,
+        { type: 'image/png' },
+      );
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       if (nav.canShare?.({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
         try {
@@ -329,7 +387,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
         <textarea
           class="collect-input"
           rows={3}
-          placeholder="輸入一句話或對聯，例如：海納百川 有容乃大（可用空格、換行、逗號分開多行）"
+          placeholder="輸入詩句或對聯，例如：靜以修身 儉以養德（可用空格、換行、逗號分開上下聯或多行）"
           value={text}
           onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
         />
@@ -348,10 +406,11 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
             onClick={() => {
               setText(ex);
               setCommitted(ex);
+              setShuffleSeed(0);
               navigate({ name: 'collect', query: ex }, true);
             }}
           >
-            {ex.replace('\n', ' ')}
+            {ex.replace(/\n/g, ' ')}
           </button>
         ))}
       </div>
@@ -359,7 +418,10 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
       <div class="collect-options">
         <label>
           書體
-          <select value={scriptFilter} onChange={(e) => setScriptFilter((e.target as HTMLSelectElement).value as ScriptFilter)}>
+          <select
+            value={scriptFilter}
+            onChange={(e) => setScriptFilter((e.target as HTMLSelectElement).value as ScriptFilter)}
+          >
             <option value="all">自動</option>
             {data.works
               .flatMap((w) => w.scripts)
@@ -373,7 +435,10 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
         </label>
         <label>
           優先書家
-          <select value={authorPref} onChange={(e) => setAuthorPref((e.target as HTMLSelectElement).value)}>
+          <select
+            value={authorPref}
+            onChange={(e) => setAuthorPref((e.target as HTMLSelectElement).value)}
+          >
             <option value="auto">自動（涵蓋最多字）</option>
             {authorOptions.map((a) => (
               <option key={a.id} value={a.id}>
@@ -383,13 +448,46 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
           </select>
         </label>
         <div class="segmented" role="group" aria-label="檢視模式">
-          <button type="button" class={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}>
+          <button
+            type="button"
+            class={viewMode === 'grid' ? 'active' : ''}
+            onClick={() => setViewMode('grid')}
+          >
             格字選字
           </button>
-          <button type="button" class={viewMode === 'sheet' ? 'active' : ''} onClick={() => setViewMode('sheet')}>
-            幅面預覽
+          <button
+            type="button"
+            class={viewMode === 'sheet' ? 'active' : ''}
+            onClick={() => setViewMode('sheet')}
+          >
+            宣紙／對聯幅面
           </button>
         </div>
+
+        <button
+          type="button"
+          class={`chip ${avoidRepeat ? 'active' : ''}`}
+          title="同一句中重複出現的字自動選用同書家的不同字形（同字求變）"
+          onClick={() => setAvoidRepeat((v) => !v)}
+        >
+          {avoidRepeat ? '✓ 同字避重' : '同字避重'}
+        </button>
+
+        {hasResult && (
+          <button
+            type="button"
+            class="chip"
+            title="在優先書家與書體範圍內輪換另一組字形"
+            onClick={() => {
+              setShuffleSeed((s) => s + 1);
+              setPicks({});
+              showToast('已換一批字形組合');
+            }}
+          >
+            ↻ 換一批字形
+          </button>
+        )}
+
         {viewMode === 'grid' && (
           <>
             <div class="segmented" role="group" aria-label="排列方向">
@@ -433,7 +531,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
         <div class="state-box">
           <h3>輸入文字開始集字</h3>
           <p>
-            會優先用同一位書法家的字；缺字時改用同書體其他名家補上。點選任何一個字可以換成另一個版本，完成後可匯出成圖片。
+            優先選用同一位書法家的字並自動對重複字做異形變化；切換至「宣紙／對聯幅面」可預覽白宣、春聯紅宣、落款與朱白文印章章法。
           </p>
         </div>
       )}
@@ -458,14 +556,24 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                 缺字 <strong>{stats.missing}</strong>
               </span>
             )}
+            {Object.keys(picks).length > 0 && (
+              <button
+                type="button"
+                class="chip"
+                style={{ fontSize: '12px', padding: '2px 8px' }}
+                onClick={() => setPicks({})}
+              >
+                重設手動選字
+              </button>
+            )}
           </div>
 
           {viewMode === 'sheet' ? (
             <CollectSheetPreview
               data={data}
               committed={committed}
-              items={cells.flatMap<SheetCellItem>((line, li) =>
-                line.map((c, ci) => {
+              lines={cells.map((line, li) =>
+                line.map<SheetCellItem>((c, ci) => {
                   const g = pickedGlyph(c);
                   const work = g ? data.workMap.get(g.work) : undefined;
                   return {
@@ -480,15 +588,18 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
               )}
               onPickCell={(key) => {
                 const cell = all.find((x) => x.key === key);
-                if (!cell) return;
-                setPickerScript(scriptFilter !== 'all' && cell.cands.length > 0 ? scriptFilter : 'all');
-                setPickerKey(key);
+                if (cell) openPickerForCell(cell);
               }}
+              onOpenPrint={() => setShowPrint(true)}
               showToast={showToast}
             />
           ) : (
             <>
-              <div class={`collect-board ${vertical ? 'vertical' : 'horizontal'} size-${cellSize} ${cleanMode ? 'clean' : ''}`}>
+              <div
+                class={`collect-board ${vertical ? 'vertical' : 'horizontal'} size-${cellSize} ${
+                  cleanMode ? 'clean' : ''
+                }`}
+              >
                 {cells.map((line, li) => (
                   <div key={li} class="collect-line">
                     {line.map((c) => {
@@ -509,14 +620,20 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                         <button
                           key={c.key}
                           type="button"
-                          class={`collect-cell ${isFill ? 'fill' : ''} ${isLightPaperWork(work) ? 'light-paper' : ''}`}
-                          title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${SCRIPT_LABELS[g.script]}・點擊選擇其他字體`}
-                          onClick={() => {
-                            setPickerScript(scriptFilter !== 'all' && c.cands.length > 0 ? scriptFilter : 'all');
-                            setPickerKey(c.key);
-                          }}
+                          class={`collect-cell ${isFill ? 'fill' : ''} ${
+                            isLightPaperWork(work) ? 'light-paper' : ''
+                          }`}
+                          title={`${author?.name ?? ''}《${work?.aliases[0] ?? work?.title ?? ''}》${
+                            SCRIPT_LABELS[g.script]
+                          }${c.ambiguousSimp ? '（一簡多繁，請點選確認正體字義）' : ''}・點擊更換字形`}
+                          onClick={() => openPickerForCell(c)}
                         >
                           <img src={glyphImageUrl(g.work, g.seq)} alt={c.char} draggable={false} />
+                          {c.ambiguousSimp && (
+                            <span class="glyph-variant-tag" style={{ background: '#b33a2b' }}>
+                              {g.char}
+                            </span>
+                          )}
                           <span class="collect-cell-tag">
                             {author?.name?.slice(0, 1)}
                             {totalOpts > 1 ? ` ${totalOpts}選` : ''}
@@ -528,7 +645,9 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                 ))}
               </div>
 
-              <p class="collect-hint">點擊單字查看所有可更換的字體與版本；紅框為補字（非主要書家）。</p>
+              <p class="collect-hint">
+                點擊單字查看所有可更換的字形；紅框為補字（非主要書家）。重複字已自動挑選不同字形。
+              </p>
 
               <div class="collect-actions">
                 <button
@@ -538,8 +657,18 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                   onClick={exportImage}
                   disabled={exporting}
                 >
-                  {exporting ? '匯出中…' : '匯出圖片'}
+                  {exporting ? '匯出中…' : '匯出格字圖片'}
                 </button>
+                {printableItems.length > 0 && (
+                  <button
+                    type="button"
+                    class="btn-outline"
+                    style={{ height: '42px', padding: '0 16px' }}
+                    onClick={() => setShowPrint(true)}
+                  >
+                    A4 臨摹／描紅字帖
+                  </button>
+                )}
               </div>
             </>
           )}
@@ -555,10 +684,28 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
         const availScripts = cell.allCands
           .map((g) => g.script)
           .filter((s, i, a) => a.indexOf(s) === i);
-        const shown =
+
+        const byScript =
           pickerScript === 'all'
             ? cell.allCands
             : cell.allCands.filter((g) => g.script === pickerScript);
+
+        const authorMapCounts = new Map<string, number>();
+        for (const g of byScript) {
+          const aid = authorOf(g);
+          authorMapCounts.set(aid, (authorMapCounts.get(aid) ?? 0) + 1);
+        }
+        const pickerAuthors = Array.from(authorMapCounts.entries())
+          .map(([id, count]) => ({ id, name: data.authorMap.get(id)?.name ?? id, count }))
+          .sort((a, b) => b.count - a.count);
+
+        const filteredShown =
+          pickerAuthor === 'all'
+            ? byScript
+            : byScript.filter((g) => authorOf(g) === pickerAuthor);
+
+        const visibleShown = filteredShown.slice(0, pickerLimit);
+        const remaining = filteredShown.length - visibleShown.length;
 
         return (
           <div
@@ -575,7 +722,7 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                 <div class="modal-char-heading">
                   <span class="modal-char-big">{cell.char}</span>
                   <span style={{ fontSize: '13px', color: 'var(--ink-secondary)' }}>
-                    可選 {cell.allCands.length} 個字形
+                    可選 {filteredShown.length} / {cell.allCands.length} 個字形
                   </span>
                 </div>
                 <button
@@ -593,7 +740,11 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                   <button
                     type="button"
                     class={`chip ${pickerScript === 'all' ? 'active' : ''}`}
-                    onClick={() => setPickerScript('all')}
+                    onClick={() => {
+                      setPickerScript('all');
+                      setPickerAuthor('all');
+                      setPickerLimit(PICKER_PAGE_SIZE);
+                    }}
                   >
                     全部 {cell.allCands.length}
                   </button>
@@ -604,7 +755,11 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                         key={s}
                         type="button"
                         class={`chip ${pickerScript === s ? 'active' : ''}`}
-                        onClick={() => setPickerScript(s)}
+                        onClick={() => {
+                          setPickerScript(s);
+                          setPickerAuthor('all');
+                          setPickerLimit(PICKER_PAGE_SIZE);
+                        }}
                       >
                         {SCRIPT_LABELS[s]} {cnt}
                       </button>
@@ -613,9 +768,37 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                 </div>
               )}
 
+              {pickerAuthors.length > 1 && (
+                <div class="collect-picker-tabs chip-row-scroll" style={{ paddingTop: '6px' }}>
+                  <button
+                    type="button"
+                    class={`chip ${pickerAuthor === 'all' ? 'active' : ''}`}
+                    onClick={() => {
+                      setPickerAuthor('all');
+                      setPickerLimit(PICKER_PAGE_SIZE);
+                    }}
+                  >
+                    全部書家
+                  </button>
+                  {pickerAuthors.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      class={`chip ${pickerAuthor === a.id ? 'active' : ''}`}
+                      onClick={() => {
+                        setPickerAuthor(a.id);
+                        setPickerLimit(PICKER_PAGE_SIZE);
+                      }}
+                    >
+                      {a.name} {a.count}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div class="collect-picker-body">
                 <div class="glyph-grid collect-picker-grid">
-                  {shown.map((g) => {
+                  {visibleShown.map((g) => {
                     const id = glyphKey(g);
                     const selected = id === currentId;
                     const work = data.workMap.get(g.work);
@@ -648,11 +831,41 @@ export function CollectView({ data, initialQuery = '' }: CollectViewProps) {
                     );
                   })}
                 </div>
+                {remaining > 0 && (
+                  <div class="group-load-more" style={{ marginTop: '12px' }}>
+                    <button
+                      type="button"
+                      class="btn-outline"
+                      onClick={() => setPickerLimit((l) => l + PICKER_PAGE_SIZE)}
+                    >
+                      再顯示 {Math.min(PICKER_PAGE_SIZE, remaining)} 字（剩餘 {remaining} 字）
+                    </button>
+                    {remaining > PICKER_PAGE_SIZE && (
+                      <button
+                        type="button"
+                        class="chip"
+                        onClick={() => setPickerLimit(filteredShown.length)}
+                      >
+                        展開全部 {filteredShown.length} 字
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         );
       })()}
+
+      {showPrint && printableItems.length > 0 && (
+        <PrintPracticeModal
+          data={data}
+          items={printableItems}
+          title={`集字練習・${committed.replace(/\s+/g, ' ').slice(0, 14)}`}
+          defaultTemplate="copy"
+          onClose={() => setShowPrint(false)}
+        />
+      )}
 
       {toast && <div class="toast">{toast}</div>}
     </div>

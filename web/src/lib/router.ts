@@ -1,11 +1,22 @@
+export type MineTabRoute = 'favorites' | 'practice' | 'flashcard' | 'offline' | 'reports';
+export type PracticeSource = 'favorites' | 'practice' | 'work' | 'search';
+
 export type Route =
   | { name: 'home' }
   | { name: 'works'; query?: string }
   | { name: 'char'; char: string }
   | { name: 'work'; workId: string; page: number; seq?: number }
-  | { name: 'mine'; tab?: 'favorites' | 'practice' | 'offline' | 'reports' }
+  | { name: 'mine'; tab?: MineTabRoute }
   | { name: 'collect'; query?: string }
-  | { name: 'practice'; workId: string; seq: number; src: 'favorites' | 'practice' | 'work'; compare?: boolean };
+  | {
+      name: 'practice';
+      workId: string;
+      seq: number;
+      src: PracticeSource;
+      char?: string;
+      author?: string;
+      compare?: boolean;
+    };
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '');
@@ -21,7 +32,10 @@ export function parseHash(hash: string): Route {
 
   if (segments[0] === 'mine') {
     const t = params.get('tab');
-    const tab = t === 'practice' || t === 'offline' || t === 'reports' ? t : 'favorites';
+    const tab: MineTabRoute =
+      t === 'practice' || t === 'flashcard' || t === 'offline' || t === 'reports'
+        ? t
+        : 'favorites';
     return { name: 'mine', tab };
   }
 
@@ -31,13 +45,19 @@ export function parseHash(hash: string): Route {
 
   if (segments[0] === 'practice' && segments[1] && segments[2]) {
     const seq = Number.parseInt(segments[2], 10);
-    const src = params.get('src');
+    const srcParam = params.get('src');
+    const src: PracticeSource =
+      srcParam === 'favorites' || srcParam === 'practice' || srcParam === 'search'
+        ? srcParam
+        : 'work';
     if (Number.isFinite(seq) && seq >= 1) {
       return {
         name: 'practice',
         workId: decodeURIComponent(segments[1]),
         seq,
-        src: src === 'favorites' || src === 'practice' ? src : 'work',
+        src,
+        char: params.get('char') ?? undefined,
+        author: params.get('author') ?? undefined,
         compare: params.get('compare') === '1',
       };
     }
@@ -75,10 +95,14 @@ export function buildHash(route: Route): string {
       return route.tab && route.tab !== 'favorites' ? `#/mine?tab=${route.tab}` : '#/mine';
     case 'collect':
       return route.query ? `#/collect?q=${encodeURIComponent(route.query)}` : '#/collect';
-    case 'practice':
-      return `#/practice/${encodeURIComponent(route.workId)}/${route.seq}?src=${route.src}${
-        route.compare ? '&compare=1' : ''
-      }`;
+    case 'practice': {
+      const p = new URLSearchParams();
+      p.set('src', route.src);
+      if (route.char) p.set('char', route.char);
+      if (route.author && route.author !== 'all') p.set('author', route.author);
+      if (route.compare) p.set('compare', '1');
+      return `#/practice/${encodeURIComponent(route.workId)}/${route.seq}?${p.toString()}`;
+    }
     case 'char':
       return `#/char/${encodeURIComponent(route.char)}`;
     case 'work': {

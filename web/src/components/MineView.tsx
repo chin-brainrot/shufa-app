@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { glyphImageUrl, isLightPaperWork } from '../lib/data';
 import {
   cacheSavedListsOffline,
@@ -21,29 +21,41 @@ import {
   unreportGlyph,
   useReports,
 } from '../lib/reports';
-import { navigate } from '../lib/router';
-import { clearList, removeFromList, useList, type ListName, type SavedGlyph } from '../lib/storage';
+import { navigate, type MineTabRoute } from '../lib/router';
+import {
+  MAX_BENCH,
+  buildPersonalBackup,
+  clearList,
+  glyphKey,
+  importPersonalBackup,
+  removeFromList,
+  toggleInBench,
+  useBench,
+  useList,
+  type ListName,
+  type SavedGlyph,
+} from '../lib/storage';
 import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type Work } from '../types';
-import { GlyphModal } from './GlyphModal';
+import { FlashcardPanel } from './FlashcardPanel';
+import { GlyphModal, type GlyphNavEntry } from './GlyphModal';
+import { PrintPracticeModal } from './PrintPracticeModal';
 
-export type MineTab = ListName | 'offline' | 'reports';
+export type MineTab = MineTabRoute;
 
 interface MineViewProps {
   data: AppData;
   tab: MineTab;
 }
 
-const TAB_LABEL: Record<MineTab, string> = {
+const TAB_LABEL: Record<ListName, string> = {
   favorites: '收藏的字',
   practice: '練字清單',
-  offline: '離線快取',
-  reports: '錯字報錯',
 };
 
 const EMPTY_HINT: Record<ListName, string> = {
   favorites: '在單字詳情按「♡ 收藏」，喜歡的字就會放在這裡。',
-  practice: '在單字詳情按「＋ 練字清單」，把想練的字集中起來，再逐個進入臨帖模式。',
+  practice: '在單字詳情按「＋ 練字清單」，把想練的字集中起來，可逐個臨帖或匯出 A4 米字格描紅紙。',
 };
 
 export function MineView({ data, tab }: MineViewProps) {
@@ -54,8 +66,8 @@ export function MineView({ data, tab }: MineViewProps) {
 
   return (
     <div>
-      <div class="chip-row">
-        {(['favorites', 'practice', 'offline', 'reports'] as MineTab[]).map((t) => (
+      <div class="chip-row chip-row-scroll">
+        {(['favorites', 'practice', 'flashcard', 'offline', 'reports'] as MineTab[]).map((t) => (
           <button
             key={t}
             type="button"
@@ -66,14 +78,18 @@ export function MineView({ data, tab }: MineViewProps) {
               ? '收藏'
               : t === 'practice'
                 ? '練字清單'
-                : t === 'offline'
-                  ? `離線${cachedCount > 0 ? ` (${cachedCount})` : ''}`
-                  : `報錯${reports.length > 0 ? ` (${reports.length})` : ''}`}
+                : t === 'flashcard'
+                  ? '識字閃卡'
+                  : t === 'offline'
+                    ? `離線與備份${cachedCount > 0 ? ` (${cachedCount})` : ''}`
+                    : `報錯${reports.length > 0 ? ` (${reports.length})` : ''}`}
           </button>
         ))}
       </div>
 
-      {tab === 'offline' ? (
+      {tab === 'flashcard' ? (
+        <FlashcardPanel data={data} />
+      ) : tab === 'offline' ? (
         <OfflinePanel data={data} />
       ) : tab === 'reports' ? (
         <ReportsPanel data={data} />
@@ -86,10 +102,33 @@ export function MineView({ data, tab }: MineViewProps) {
 
 function GlyphListPanel({ data, tab }: { data: AppData; tab: ListName }) {
   const list = useList(tab);
+  const bench = useBench();
   const [selected, setSelected] = useState<SavedGlyph | null>(null);
   const [filter, setFilter] = useState('');
+  const [showPrint, setShowPrint] = useState(false);
+  const { toast, showToast } = useToast(1800);
 
-  const shown = filter.trim() ? list.filter((g) => filter.includes(g.char)) : list;
+  const benchKeySet = useMemo(() => new Set(bench.map(glyphKey)), [bench]);
+  const shown = useMemo(
+    () => (filter.trim() ? list.filter((g) => filter.includes(g.char)) : list),
+    [list, filter],
+  );
+  const navItems = useMemo<GlyphNavEntry[]>(
+    () =>
+      shown.map((g) => ({
+        char: g.char,
+        work: g.work,
+        script: g.script,
+        page: g.page,
+        seq: g.seq,
+      })),
+    [shown],
+  );
+  const selectedNavIndex = useMemo(() => {
+    if (!selected) return -1;
+    return navItems.findIndex((x) => x.work === selected.work && x.seq === selected.seq);
+  }, [selected, navItems]);
+
   const selWork = selected ? data.workMap.get(selected.work) : undefined;
 
   if (list.length === 0) {
@@ -135,6 +174,15 @@ function GlyphListPanel({ data, tab }: { data: AppData; tab: ListName }) {
           type="button"
           class="btn-outline"
           style={{ height: '36px', padding: '0 12px' }}
+          disabled={shown.length === 0}
+          onClick={() => setShowPrint(true)}
+        >
+          A4 字帖／描紅
+        </button>
+        <button
+          type="button"
+          class="btn-outline"
+          style={{ height: '36px', padding: '0 12px' }}
           onClick={() => {
             if (window.confirm(`確定清空「${TAB_LABEL[tab]}」？`)) clearList(tab);
           }}
@@ -147,8 +195,10 @@ function GlyphListPanel({ data, tab }: { data: AppData; tab: ListName }) {
         {shown.map((g) => {
           const work = data.workMap.get(g.work);
           const author = work ? data.authorMap.get(work.author) : undefined;
+          const k = glyphKey(g);
+          const inBench = benchKeySet.has(k);
           return (
-            <div key={`${g.work}:${g.seq}`} class="glyph-card mine-card">
+            <div key={k} class={`glyph-card mine-card ${inBench ? 'in-bench' : ''}`}>
               <button type="button" class="mine-card-main" onClick={() => setSelected(g)}>
                 <div class={`glyph-thumb ${isLightPaperWork(work) ? 'light-paper' : ''}`}>
                   <img src={glyphImageUrl(g.work, g.seq)} alt={g.char} loading="lazy" />
@@ -160,6 +210,25 @@ function GlyphListPanel({ data, tab }: { data: AppData; tab: ListName }) {
                   </div>
                   <div class="glyph-work">{work?.aliases[0] ?? work?.title ?? g.work}</div>
                 </div>
+              </button>
+              <button
+                type="button"
+                class={`glyph-bench-toggle ${inBench ? 'active' : ''}`}
+                style={{ left: '5px', right: 'auto' }}
+                title={inBench ? '從比字台移除' : '加入比字台'}
+                aria-label={inBench ? '從比字台移除' : '加入比字台'}
+                onClick={() => {
+                  const res = toggleInBench({
+                    char: g.char,
+                    work: g.work,
+                    seq: g.seq,
+                    page: g.page,
+                    script: g.script,
+                  });
+                  if (res === 'full') showToast(`比字台最多放 ${MAX_BENCH} 字`);
+                }}
+              >
+                {inBench ? '✓比' : '⚖'}
               </button>
               <button
                 type="button"
@@ -179,13 +248,32 @@ function GlyphListPanel({ data, tab }: { data: AppData; tab: ListName }) {
           char={selected.char}
           work={selWork}
           author={data.authorMap.get(selWork.author)}
+          source={data.sourceMap.get(selWork.id)}
           script={selected.script}
           page={selected.page}
           seq={selected.seq}
           practiceSrc={tab}
+          navItems={navItems}
+          navIndex={selectedNavIndex >= 0 ? selectedNavIndex : undefined}
+          onNavigate={(idx) => {
+            const next = shown[idx];
+            if (next) setSelected(next);
+          }}
           onClose={() => setSelected(null)}
         />
       )}
+
+      {showPrint && (
+        <PrintPracticeModal
+          data={data}
+          items={shown}
+          title={`西英書法・${TAB_LABEL[tab]}`}
+          defaultTemplate={tab === 'practice' ? 'trace' : 'copy'}
+          onClose={() => setShowPrint(false)}
+        />
+      )}
+
+      {toast && <div class="toast">{toast}</div>}
     </>
   );
 }
@@ -195,12 +283,15 @@ function OfflinePanel({ data }: { data: AppData }) {
   const offlineWorks = useOfflineWorks();
   const favorites = useList('favorites');
   const practice = useList('practice');
+  const reports = useReports();
   const [usage, setUsage] = useState<StorageUsageInfo | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [progress, setProgress] = useState<CacheProgress | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
   const { toast, showToast } = useToast(2400);
   const abortRef = useRef<AbortController | null>(null);
+  const backupFileRef = useRef<HTMLInputElement>(null);
 
   const supported = isCacheSupported();
 
@@ -215,6 +306,44 @@ function OfflinePanel({ data }: { data: AppData }) {
       abortRef.current?.abort();
     };
   }, [offlineWorks]);
+
+  function handleExportBackup() {
+    const payload = buildPersonalBackup(data.meta.version);
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shufa-backup-${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('已匯出個人備份檔 JSON');
+  }
+
+  async function handleImportBackupFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (
+        importMode === 'replace' &&
+        !window.confirm('確定以備份檔「完整覆蓋」本機現有的收藏、練字清單與報錯紀錄？')
+      ) {
+        return;
+      }
+      const summary = importPersonalBackup(text, importMode);
+      showToast(
+        `已還原：收藏 ${summary.favorites} 字、練字 ${summary.practice} 字、進度 ${summary.reading} 本`,
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '備份檔匯入失敗');
+    }
+  }
 
   async function handleCacheWork(work: Work) {
     if (activeId) return;
@@ -303,13 +432,55 @@ function OfflinePanel({ data }: { data: AppData }) {
 
   return (
     <div class="offline-panel">
+      <div class="offline-summary" style={{ marginBottom: '16px' }}>
+        <div class="offline-stat-row">
+          <strong>個人資料備份與跨裝置轉移</strong>
+          <span class="section-count">
+            收藏 {favorites.length}・練字 {practice.length}・報錯 {reports.length}
+          </span>
+        </div>
+        <p class="offline-desc">
+          將收藏夾、練字清單、閱讀進度與報錯紀錄匯出為 JSON 備份檔，可於換手機或從瀏覽器轉移至主畫面 PWA 時還原。
+        </p>
+        <input
+          ref={backupFileRef}
+          type="file"
+          accept="application/json,.json"
+          style={{ display: 'none' }}
+          onChange={handleImportBackupFile}
+        />
+        <div class="offline-summary-actions">
+          <button type="button" class="btn-primary btn-seal" onClick={handleExportBackup}>
+            匯出個人備份 JSON
+          </button>
+          <button
+            type="button"
+            class="btn-outline"
+            onClick={() => {
+              setImportMode('merge');
+              backupFileRef.current?.click();
+            }}
+          >
+            合併匯入備份
+          </button>
+          <button
+            type="button"
+            class="btn-outline"
+            onClick={() => {
+              setImportMode('replace');
+              backupFileRef.current?.click();
+            }}
+          >
+            覆蓋還原備份
+          </button>
+        </div>
+      </div>
+
       <div class="offline-summary">
         <div class="offline-stat-row">
           <span class={`status-dot ${online ? 'online' : 'offline'}`} />
           <strong>{online ? '目前在線' : '目前離線'}</strong>
-          <span class="section-count">
-            資料版本 v{data.meta.version}
-          </span>
+          <span class="section-count">資料版本 v{data.meta.version}</span>
         </div>
         {!supported ? (
           <p class="offline-desc">此環境不支援 Cache Storage（請使用 HTTPS 或 localhost 開啟）。</p>

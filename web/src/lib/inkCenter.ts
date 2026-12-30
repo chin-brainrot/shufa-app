@@ -29,8 +29,14 @@ function median(values: number[]): number {
  * Compute the offset needed to shift an image's main ink region
  * to the center of a square container with `object-fit: contain`.
  */
-export function computeInkOffset(img: HTMLImageElement, cacheKey?: string): InkOffset {
-  const key = cacheKey ?? img.currentSrc ?? img.src;
+export function computeInkOffset(
+  img: HTMLImageElement,
+  cacheKey?: string,
+  isLightPaper?: boolean,
+): InkOffset {
+  const baseKey = cacheKey ?? img.currentSrc ?? img.src;
+  const polTag = isLightPaper === undefined ? 'auto' : isLightPaper ? 'L' : 'D';
+  const key = baseKey ? `${baseKey}|${polTag}` : '';
   if (key && cache.has(key)) return cache.get(key)!;
 
   const natW = img.naturalWidth;
@@ -71,7 +77,8 @@ export function computeInkOffset(img: HTMLImageElement, cacheKey?: string): InkO
   }
 
   const bgLum = borderLums.length > 0 ? median(borderLums) : 255;
-  const isLightBg = bgLum >= 128;
+  // Honor work-level polarity when known so dark aged silk (bgLum ~105-124) centers on ink, not silk highlights
+  const isLightBg = isLightPaper ?? bgLum >= 128;
 
   // Build contrast map and sample histogram to pick an adaptive threshold
   const contrast = new Float32Array(w * h);
@@ -86,8 +93,8 @@ export function computeInkOffset(img: HTMLImageElement, cacheKey?: string): InkO
     const g = data[p + 1];
     const b = data[p + 2];
 
-    // Ignore red seal marks on light paper so they don't pull the grid off-center
-    if (isLightBg && r > 110 && r - g > 28 && r - b > 28) continue;
+    // Ignore red seal marks on paper/silk so they don't pull the grid off-center
+    if (isLightBg && r > 105 && r - g > 26 && r - b > 26) continue;
 
     const lum = luminance(r, g, b);
     const diff = isLightBg ? bgLum - lum : lum - bgLum;
@@ -116,7 +123,7 @@ export function computeInkOffset(img: HTMLImageElement, cacheKey?: string): InkO
     }
   }
 
-  const threshold = clamp(p98 * 0.38, 22, 80);
+  const threshold = clamp(p98 * 0.38, 14, 80);
 
   // Project ink weight onto X and Y axes
   const colWeights = new Float64Array(w);
@@ -189,16 +196,21 @@ export function computeInkOffset(img: HTMLImageElement, cacheKey?: string): InkO
  * Reset offset when `src` changes and return `onLoad` handler to compute
  * the auto-center transform for the current image.
  */
-export function useInkCenter(src: string): {
+export function useInkCenter(
+  src: string,
+  isLightPaper?: boolean,
+): {
   imgRef: { current: HTMLImageElement | null };
   offset: InkOffset;
   onImageLoad: (e: Event) => void;
 } {
+  const polTag = isLightPaper === undefined ? 'auto' : isLightPaper ? 'L' : 'D';
+  const fullKey = `${src}|${polTag}`;
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const [offset, setOffset] = useState<InkOffset>(() => cache.get(src) ?? ZERO_OFFSET);
+  const [offset, setOffset] = useState<InkOffset>(() => cache.get(fullKey) ?? ZERO_OFFSET);
 
   useEffect(() => {
-    const cached = cache.get(src);
+    const cached = cache.get(fullKey);
     if (cached) {
       setOffset(cached);
       return;
@@ -206,14 +218,14 @@ export function useInkCenter(src: string): {
     setOffset(ZERO_OFFSET);
     const img = imgRef.current;
     if (img && img.complete && img.naturalWidth > 0) {
-      setOffset(computeInkOffset(img, src));
+      setOffset(computeInkOffset(img, src, isLightPaper));
     }
-  }, [src]);
+  }, [src, isLightPaper, fullKey]);
 
   const onImageLoad = (e: Event) => {
     const img = e.currentTarget as HTMLImageElement | null;
     if (!img) return;
-    setOffset(computeInkOffset(img, src));
+    setOffset(computeInkOffset(img, src, isLightPaper));
   };
 
   return { imgRef, offset, onImageLoad };

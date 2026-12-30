@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { glyphImageUrl, isLightPaperWork, loadWorkGlyphs } from '../lib/data';
+import { glyphImageUrl, isLightPaperWork, loadWorkGlyphs, searchChar } from '../lib/data';
 import { useInkCenter } from '../lib/inkCenter';
 import { useReports } from '../lib/reports';
-import { navigate } from '../lib/router';
+import { navigate, type PracticeSource } from '../lib/router';
 import { toggleInList, useList, type SavedGlyph } from '../lib/storage';
 import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData } from '../types';
@@ -14,7 +14,9 @@ interface PracticeViewProps {
   data: AppData;
   workId: string;
   seq: number;
-  src: 'favorites' | 'practice' | 'work';
+  src: PracticeSource;
+  searchCharQuery?: string;
+  searchAuthor?: string;
   initialCompare?: boolean;
 }
 
@@ -35,11 +37,20 @@ function loadPrefs(): { grid: GridMode; light: boolean; size: number } {
   }
 }
 
-export function PracticeView({ data, workId, seq, src, initialCompare = false }: PracticeViewProps) {
+export function PracticeView({
+  data,
+  workId,
+  seq,
+  src,
+  searchCharQuery,
+  searchAuthor,
+  initialCompare = false,
+}: PracticeViewProps) {
   const favorites = useList('favorites');
   const practice = useList('practice');
   const reports = useReports();
   const [workItems, setWorkItems] = useState<Item[]>([]);
+  const [searchItems, setSearchItems] = useState<Item[]>([]);
   const [prefs, setPrefs] = useState(loadPrefs);
   const [wakeState, setWakeState] = useState<'on' | 'off' | 'unsupported'>('off');
   const [compareMode, setCompareMode] = useState(initialCompare);
@@ -47,11 +58,11 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
   const { toast, showToast } = useToast(2000);
   const compare = useComparePhoto();
   const touchX = useRef<number | null>(null);
-  const imgUrl = glyphImageUrl(workId, seq);
-  const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl);
 
   const work = data.workMap.get(workId);
   const author = work ? data.authorMap.get(work.author) : undefined;
+  const imgUrl = glyphImageUrl(workId, seq);
+  const { imgRef, offset, onImageLoad } = useInkCenter(imgUrl, isLightPaperWork(work));
 
   useEffect(() => {
     try {
@@ -77,7 +88,38 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
     };
   }, [src, workId]);
 
-  const items: Item[] = src === 'favorites' ? favorites : src === 'practice' ? practice : workItems;
+  useEffect(() => {
+    if (src !== 'search' || !searchCharQuery) return;
+    let cancelled = false;
+    searchChar(searchCharQuery, data).then((res) => {
+      if (cancelled) return;
+      let flat = res.groups.flatMap((g) =>
+        g.items.map((it) => ({
+          char: it.char,
+          work: it.work,
+          seq: it.seq,
+          page: it.page,
+          script: it.script,
+        })),
+      );
+      if (searchAuthor && searchAuthor !== 'all') {
+        flat = flat.filter((it) => (data.workMap.get(it.work)?.author ?? it.work) === searchAuthor);
+      }
+      setSearchItems(flat);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src, searchCharQuery, searchAuthor, data, reports]);
+
+  const items: Item[] =
+    src === 'favorites'
+      ? favorites
+      : src === 'practice'
+        ? practice
+        : src === 'search'
+          ? searchItems
+          : workItems;
   const index = items.findIndex((x) => x.work === workId && x.seq === seq);
   const current: Item | undefined = index >= 0 ? items[index] : undefined;
 
@@ -121,12 +163,25 @@ export function PracticeView({ data, workId, seq, src, initialCompare = false }:
     if (items.length === 0) return;
     const base = index >= 0 ? index : 0;
     const next = items[(base + delta + items.length) % items.length];
-    navigate({ name: 'practice', workId: next.work, seq: next.seq, src }, true);
+    navigate(
+      {
+        name: 'practice',
+        workId: next.work,
+        seq: next.seq,
+        src,
+        char: src === 'search' ? searchCharQuery : undefined,
+        author: src === 'search' ? searchAuthor : undefined,
+      },
+      true,
+    );
   }
 
   function close() {
     if (src === 'work') navigate({ name: 'work', workId, page: current?.page ?? 1, seq });
-    else navigate({ name: 'mine', tab: src });
+    else if (src === 'search') {
+      if (searchCharQuery) navigate({ name: 'char', char: searchCharQuery });
+      else navigate({ name: 'home' });
+    } else navigate({ name: 'mine', tab: src });
   }
 
   const goRef = useRef(go);

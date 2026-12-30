@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: [
         'favicon.svg',
         'icons/icon-192.png',
@@ -56,19 +56,18 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Keep precache light (only app shell), cache data/images at runtime
+        // Keep precache light (only app shell), cache data/images at runtime (same-origin or external CDN/R2)
         cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,ico}'],
         globIgnores: ['data/**'],
         runtimeCaching: [
           {
-            urlPattern: /\/data\/meta\.json(\?.*)?$/i,
+            urlPattern: /\/meta\.json(\?.*)?$/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'shufa-data-meta',
               networkTimeoutSeconds: 3,
+              cacheableResponse: { statuses: [0, 200] },
               expiration: {
                 maxEntries: 4,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
@@ -76,10 +75,11 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/data\/.*\.json(\?.*)?$/i,
+            urlPattern: /\/(authors|works|variants|sources)\.json(\?.*)?$|\/(chars|works)\/.*\.json(\?.*)?$/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'shufa-data-json',
+              cacheableResponse: { statuses: [0, 200] },
               expiration: {
                 maxEntries: 4000,
                 maxAgeSeconds: 60 * 60 * 24 * 60,
@@ -87,10 +87,11 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/data\/(glyphs|works)\/.*\.webp(\?.*)?$/i,
+            urlPattern: /\/(glyphs|works)\/.*\.webp(\?.*)?$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'shufa-images',
+              cacheableResponse: { statuses: [0, 200] },
               expiration: {
                 maxEntries: 30000,
                 maxAgeSeconds: 60 * 60 * 24 * 180,
@@ -104,5 +105,6 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    copyPublicDir: process.env.VITE_SKIP_PUBLIC_COPY !== '1',
   },
 });

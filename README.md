@@ -31,3 +31,4 @@ shufa-app/
 
 - Node 22、Python 3.11
 - Python 套件：`cd pipeline && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+- 外部 CDN／Cloudflare R2 分離寄存（選用，突破 GitHub Pages 1 GB 上限）：執行 `pipeline/.venv/bin/python pipeline/scripts/sync_r2.py --help` 同步 `web/public/data/`，並設定環境變數 `VITE_DATA_BASE_URL=https://<r2-domain>` 建置前端。

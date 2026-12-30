@@ -158,13 +158,15 @@ def tighten_glyph_bbox(
     return [int(nx0), int(ny0), int(nw), int(nh)]
 
 
-# Extra stele / calligraphic variant equivalence groups not always merged by T<->S
+# Explicit stele / calligraphic orthographic variant equivalence groups
+# (Semantic 1-to-many simplified collisions such as 发->發/髮, 后->後/后, 丑->醜/丑
+#  are NOT placed here; they are emitted in variants.json's directional `s2t` map.)
 EXTRA_VARIANT_GROUPS = [
     ["為", "爲", "为"],
     ["群", "羣"],
     ["禮", "礼"],
     ["明", "眀"],
-    ["於", "扵", "于"],
+    ["於", "扵"],
     ["因", "囙"],
     ["本", "夲"],
     ["恩", "㤙"],
@@ -187,7 +189,7 @@ EXTRA_VARIANT_GROUPS = [
     ["來", "来"],
     ["京", "亰"],
     ["土", "圡"],
-    ["遊", "逰", "游"],
+    ["遊", "逰"],
     ["記", "记"],
     ["紀", "纪"],
     ["陰", "隂", "阴"],
@@ -200,7 +202,6 @@ EXTRA_VARIANT_GROUPS = [
     ["關", "关"],
     ["閣", "阁"],
     ["宮", "宫"],
-    ["臺", "台"],
     ["應", "应"],
     ["萬", "万"],
     ["靈", "灵"],
@@ -209,9 +210,8 @@ EXTRA_VARIANT_GROUPS = [
     ["學", "学"],
     ["書", "书"],
     ["寫", "写"],
-    ["廣", "广"],
-    ["歲", "岁"],
-    ["歷", "厯", "历"],
+    ["歲", "嵗", "岁"],
+    ["歷", "厯"],
     ["實", "实"],
     ["邊", "边"],
     ["雙", "双"],
@@ -249,7 +249,6 @@ EXTRA_VARIANT_GROUPS = [
     ["讀", "读"],
     ["讓", "让"],
     ["變", "变"],
-    ["豐", "丰"],
     ["賞", "赏"],
     ["貴", "贵"],
     ["賦", "赋"],
@@ -263,7 +262,7 @@ EXTRA_VARIANT_GROUPS = [
     ["還", "还"],
     ["鄉", "乡"],
     ["醫", "医"],
-    ["鑑", "鍳", "鉴"],
+    ["鑑", "鍳", "鑒", "鉴"],
     ["銘", "铭"],
     ["鐵", "铁"],
     ["長", "长"],
@@ -271,45 +270,74 @@ EXTRA_VARIANT_GROUPS = [
     ["開", "开"],
     ["閒", "閑", "闲"],
     ["難", "难"],
-    ["雲", "云"],
     ["靜", "静"],
     ["風", "风"],
     ["飛", "飞"],
     ["養", "养"],
     ["馬", "马"],
     ["驗", "验"],
-    ["髮", "发"],
     ["龍", "龙"],
     ["龜", "龟"],
     ["黨", "党"],
     ["齊", "齐"],
     ["齒", "齿"],
     ["齡", "龄"],
-    ["鬱", "欝", "郁"],
+    ["鬱", "欝"],
     ["蓋", "盖"],
     ["錄", "録", "录"],
     ["映", "暎"],
     ["淵", "㳤", "渊"],
     ["澗", "㵎", "涧"],
-    ["迴", "廽", "回"],
+    ["迴", "廽"],
     ["徽", "儌"],
     ["頹", "頺", "颓"],
-    ["壞", "壊", "坏"],
+    ["壞", "壊"],
     ["宜", "冝"],
     ["遷", "迁"],
     ["潛", "潜"],
-    ["湧", "涌"],
     ["窮", "穷"],
     ["飾", "饰"],
     ["飲", "饮"],
-    ["餘", "余"],
+    ["裏", "裡"],
+    ["嘆", "歎"],
+    ["勳", "勛"],
+    ["巖", "岩"],
+    ["嶽", "岳"],
+    ["煙", "烟"],
+    ["豔", "艷"],
+    ["諡", "謚"],
+    ["跡", "蹟", "迹"],
+    ["彌", "弥"],
+    ["脣", "唇"],
+    ["淩", "凌"],
+    ["淒", "凄"],
 ]
 
 
-def build_variant_groups(used_chars: set[str]) -> list[list[str]]:
-    """Build merged variant groups containing at least one char in used_chars."""
+def _load_opencc_st_map() -> dict[str, list[str]]:
+    """Load OpenCC STCharacters.txt mapping simplified char -> list of traditional targets."""
+    st_path = Path(opencc.__file__).resolve().parent / "dictionary" / "STCharacters.txt"
+    st_map: dict[str, list[str]] = {}
+    if not st_path.exists():
+        return st_map
+    for line in st_path.read_text(encoding="utf-8").splitlines():
+        if "\t" not in line:
+            continue
+        k, vs = line.split("\t", 1)
+        targets = [t for t in vs.split() if t]
+        if k and targets:
+            st_map[k] = targets
+    return st_map
+
+
+def build_variant_data(used_chars: set[str]) -> tuple[list[list[str]], dict[str, list[str]]]:
+    """Build (groups, s2t) where:
+    - `groups`: bidirectional true orthographic/stele variants and 1-to-1 T<->S pairs.
+    - `s2t`: directional 1-to-many Simplified -> Traditional expansions (e.g. 发 -> [發, 髮],
+      丑 -> [醜], 后 -> [後]) so searching a traditional char never pulls unrelated homographs.
+    """
     t2s = opencc.OpenCC("t2s")
-    s2t = opencc.OpenCC("s2t")
+    st_map = _load_opencc_st_map()
 
     parent: dict[str, str] = {}
 
@@ -326,14 +354,10 @@ def build_variant_groups(used_chars: set[str]) -> list[list[str]]:
         if ra != rb:
             parent[rb] = ra
 
-    # Seed from used characters via OpenCC T<->S
     for ch in used_chars:
         parent.setdefault(ch, ch)
-        for conv in (t2s.convert(ch), s2t.convert(ch)):
-            if len(conv) == 1 and conv != ch:
-                union(ch, conv)
 
-    # Merge explicit stele/variant groups
+    # 1. Merge explicit stele / orthographic variant groups first
     for group in EXTRA_VARIANT_GROUPS:
         uniq = list(dict.fromkeys(group))
         if len(uniq) < 2:
@@ -344,19 +368,58 @@ def build_variant_groups(used_chars: set[str]) -> list[list[str]]:
         for c in uniq[1:]:
             union(base, c)
 
-    # Collect groups that intersect used_chars and have >= 2 distinct chars
+    # 2. Union 1-to-1 T<->S pairs (where STCharacters has only 1 semantic traditional cluster)
+    by_simp_used: dict[str, set[str]] = {}
+    for ch in used_chars:
+        sc = t2s.convert(ch)
+        if len(sc) == 1:
+            by_simp_used.setdefault(sc, set()).add(ch)
+
+    for ch in used_chars:
+        sc = t2s.convert(ch)
+        if len(sc) == 1 and sc != ch:
+            st_targets = st_map.get(sc, [sc])
+            roots = {find(t) for t in st_targets}
+            if len(roots) == 1:
+                parent.setdefault(sc, sc)
+                union(ch, sc)
+
+    # 3. Collect bidirectional groups that intersect used_chars
     buckets: dict[str, list[str]] = {}
     for ch in parent:
         root = find(ch)
         buckets.setdefault(root, []).append(ch)
 
-    result = []
-    for members in buckets.values():
+    groups: list[list[str]] = []
+    root_to_used: dict[str, list[str]] = {}
+    for root, members in buckets.items():
         uniq = sorted(set(members))
-        if len(uniq) >= 2 and any(m in used_chars for m in uniq):
-            result.append(uniq)
-    result.sort(key=lambda g: g[0])
-    return result
+        used_members = [m for m in uniq if m in used_chars]
+        root_to_used[root] = used_members
+        if len(uniq) >= 2 and used_members:
+            groups.append(uniq)
+    groups.sort(key=lambda g: g[0])
+
+    # 4. Build directional s2t map for 1-to-many simplified characters
+    s2t_out: dict[str, list[str]] = {}
+    all_simp_keys = set(st_map.keys()) | set(by_simp_used.keys())
+    for sc in sorted(all_simp_keys):
+        if len(sc) != 1:
+            continue
+        cands: list[str] = []
+        for t in st_map.get(sc, []):
+            cands.extend(root_to_used.get(find(t), [t] if t in used_chars else []))
+        for u in sorted(by_simp_used.get(sc, set())):
+            cands.extend(root_to_used.get(find(u), [u]))
+        own_group = set(buckets.get(find(sc), [sc]))
+        extra: list[str] = []
+        for c in cands:
+            if c != sc and c not in own_group and c in used_chars and c not in extra:
+                extra.append(c)
+        if extra:
+            s2t_out[sc] = extra
+
+    return groups, s2t_out
 
 
 def load_source_metadata(work_entry: dict, pipeline_dir: Path) -> dict | None:
@@ -734,9 +797,9 @@ def main() -> None:
         )
 
     # Write variants.json
-    groups = build_variant_groups(set(merged_chars.keys()))
+    groups, s2t_map = build_variant_data(set(merged_chars.keys()))
     (out_dir / "variants.json").write_text(
-        json.dumps({"groups": groups}, ensure_ascii=False, indent=2),
+        json.dumps({"groups": groups, "s2t": s2t_map}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
@@ -767,7 +830,7 @@ def main() -> None:
     print(
         f"Exported {len(works_summary)} work(s) (rendered={rendered_count}, reused={reused_count}): "
         f"{total_glyphs} visible glyphs, {len(merged_chars)} unique chars, "
-        f"{len(groups)} variant groups -> {out_dir}"
+        f"{len(groups)} variant groups, {len(s2t_map)} s2t rules -> {out_dir}"
     )
 
 

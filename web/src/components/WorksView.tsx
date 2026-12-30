@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { searchWorks } from '../lib/data';
+import { compareDynasty, searchWorks } from '../lib/data';
 import { SCRIPT_LABELS, SCRIPT_ORDER, type AppData, type ScriptCode, type Work } from '../types';
 import { WorkCard } from './WorkCard';
 
@@ -18,6 +18,7 @@ function parseYearNum(w: Work): number {
 export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [scriptFilter, setScriptFilter] = useState<ScriptCode | 'all'>('all');
+  const [dynastyFilter, setDynastyFilter] = useState<string>('all');
   const [authorFilter, setAuthorFilter] = useState<string>('all');
   const [formFilter, setFormFilter] = useState<FormFilter>('all');
   const [sortBy, setSortBy] = useState<SortMode>('default');
@@ -34,9 +35,31 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
     return SCRIPT_ORDER.filter((s) => set.has(s));
   }, [data.works]);
 
+  const dynastyOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const w of data.works) {
+      const d = data.authorMap.get(w.author)?.dynasty;
+      if (d) counts.set(d, (counts.get(d) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([dynasty, count]) => ({ dynasty, count }))
+      .sort((a, b) => compareDynasty(a.dynasty, b.dynasty));
+  }, [data.works, data.authorMap]);
+
+  // Reset authorFilter if user switches to a dynasty that doesn't include that author
+  useEffect(() => {
+    if (dynastyFilter === 'all' || authorFilter === 'all') return;
+    const d = data.authorMap.get(authorFilter)?.dynasty;
+    if (d !== dynastyFilter) setAuthorFilter('all');
+  }, [dynastyFilter, authorFilter, data.authorMap]);
+
   const authorOptions = useMemo(() => {
     const counts = new Map<string, number>();
     for (const w of data.works) {
+      if (dynastyFilter !== 'all') {
+        const d = data.authorMap.get(w.author)?.dynasty;
+        if (d !== dynastyFilter) continue;
+      }
       counts.set(w.author, (counts.get(w.author) ?? 0) + 1);
     }
     return Array.from(counts.entries())
@@ -46,10 +69,13 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
         count,
       }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-Hant'));
-  }, [data]);
+  }, [data.works, data.authorMap, dynastyFilter]);
 
   const filtered = useMemo(() => {
     let list = searchWorks(data.works, data.authorMap, query, scriptFilter);
+    if (dynastyFilter !== 'all') {
+      list = list.filter((w) => data.authorMap.get(w.author)?.dynasty === dynastyFilter);
+    }
     if (authorFilter !== 'all') {
       list = list.filter((w) => w.author === authorFilter);
     }
@@ -64,10 +90,14 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
       list = list.slice().sort((a, b) => b.glyphCount - a.glyphCount);
     }
     return list;
-  }, [data.works, data.authorMap, query, scriptFilter, authorFilter, formFilter, sortBy]);
+  }, [data.works, data.authorMap, query, scriptFilter, dynastyFilter, authorFilter, formFilter, sortBy]);
 
   const hasActiveFilters =
-    Boolean(query.trim()) || scriptFilter !== 'all' || authorFilter !== 'all' || formFilter !== 'all';
+    Boolean(query.trim()) ||
+    scriptFilter !== 'all' ||
+    dynastyFilter !== 'all' ||
+    authorFilter !== 'all' ||
+    formFilter !== 'all';
 
   return (
     <div>
@@ -77,7 +107,7 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
             class="search-input"
             type="search"
             value={query}
-            placeholder="搜尋書法家、別名或字帖名（如：歐陽詢、歐體、九成宮）"
+            placeholder="搜尋書法家、朝代、別名或字帖名（如：歐陽詢、魏碑、書譜）"
             onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)}
             aria-label="搜尋字帖"
             autoComplete="off"
@@ -158,6 +188,29 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
         </div>
       </div>
 
+      {dynastyOptions.length > 1 && (
+        <div class="chip-row chip-row-scroll" style={{ marginBottom: '10px' }} aria-label="朝代篩選">
+          <span class="chip-label">朝代：</span>
+          <button
+            type="button"
+            class={`chip ${dynastyFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setDynastyFilter('all')}
+          >
+            全部
+          </button>
+          {dynastyOptions.map((d) => (
+            <button
+              key={d.dynasty}
+              type="button"
+              class={`chip ${dynastyFilter === d.dynasty ? 'active' : ''}`}
+              onClick={() => setDynastyFilter(d.dynasty)}
+            >
+              {d.dynasty} {d.count}
+            </button>
+          ))}
+        </div>
+      )}
+
       {authorOptions.length > 1 && (
         <div class="chip-row chip-row-scroll" aria-label="書家篩選">
           <span class="chip-label">書家：</span>
@@ -166,7 +219,7 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
             class={`chip ${authorFilter === 'all' ? 'active' : ''}`}
             onClick={() => setAuthorFilter('all')}
           >
-            全部 {data.works.length}
+            全部 {authorOptions.reduce((s, a) => s + a.count, 0)}
           </button>
           {authorOptions.map((a) => (
             <button
@@ -183,13 +236,31 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
 
       <div class="section-header" style={{ marginTop: '8px' }}>
         <h2 class="section-title">字帖清單</h2>
-        <span class="section-count">共 {filtered.length} 本</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              class="chip"
+              style={{ fontSize: '12px', padding: '3px 9px' }}
+              onClick={() => {
+                setQuery('');
+                setScriptFilter('all');
+                setDynastyFilter('all');
+                setAuthorFilter('all');
+                setFormFilter('all');
+              }}
+            >
+              重設篩選
+            </button>
+          )}
+          <span class="section-count">共 {filtered.length} 本</span>
+        </div>
       </div>
 
       {filtered.length === 0 ? (
         <div class="state-box">
           <h3>找不到符合條件的字帖</h3>
-          <p>請調整書家、書體或形制篩選條件，或清除搜尋關鍵字。</p>
+          <p>請調整朝代、書家、書體或形制篩選條件，或清除搜尋關鍵字。</p>
           {hasActiveFilters && (
             <button
               type="button"
@@ -198,6 +269,7 @@ export function WorksView({ data, initialQuery = '' }: WorksViewProps) {
               onClick={() => {
                 setQuery('');
                 setScriptFilter('all');
+                setDynastyFilter('all');
                 setAuthorFilter('all');
                 setFormFilter('all');
               }}

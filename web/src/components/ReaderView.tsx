@@ -1,9 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { glyphImageUrl, isLightPaperWork, loadWorkGlyphs, pageImageUrl } from '../lib/data';
+import {
+  expandVariants,
+  glyphImageUrl,
+  isLightPaperWork,
+  loadWorkGlyphs,
+  pageImageUrl,
+  splitChars,
+} from '../lib/data';
 import { cacheWorkOffline, useOfflineWorks, type CacheProgress } from '../lib/offline';
 import { useReports } from '../lib/reports';
 import { navigate } from '../lib/router';
-import { toggleInList, useList } from '../lib/storage';
+import {
+  MAX_BENCH,
+  saveReadingProgress,
+  toggleInBench,
+  toggleInList,
+  useBench,
+  useList,
+} from '../lib/storage';
 import { useToast } from '../lib/useToast';
 import { SCRIPT_LABELS, type AppData, type ReaderGlyph } from '../types';
 import { ReportSheet } from './ReportSheet';
@@ -19,9 +33,17 @@ const ZOOM_STEPS = [0.6, 0.8, 1, 1.25, 1.5, 2, 2.5];
 const MIN_ZOOM = ZOOM_STEPS[0];
 const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1];
 
+interface InWorkMatch {
+  seq: number;
+  page: number;
+  char: string;
+  snippet: string;
+}
+
 export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) {
   const work = data.workMap.get(workId);
   const author = work ? data.authorMap.get(work.author) : undefined;
+  const source = work ? data.sourceMap.get(work.id) : undefined;
 
   const [allGlyphs, setAllGlyphs] = useState<ReaderGlyph[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,12 +51,17 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
   const [showBoxes, setShowBoxes] = useState<boolean>(true);
   const [selectedSeq, setSelectedSeq] = useState<number | null>(initialSeq ?? null);
   const [showReport, setShowReport] = useState(false);
+  const [showSearchBar, setShowSearchBar] = useState(false);
+  const [showInfoBar, setShowInfoBar] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeMatchIdx, setActiveMatchIdx] = useState(0);
   const [cacheProgress, setCacheProgress] = useState<CacheProgress | null>(null);
   const { toast, showToast } = useToast(2200);
   const reports = useReports();
   const offlineWorks = useOfflineWorks();
   const favorites = useList('favorites');
   const practice = useList('practice');
+  const bench = useBench();
 
   const reportedSeqSet = useMemo(() => {
     const set = new Set<number>();
@@ -47,6 +74,7 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
   const isCached = Boolean(work && offlineWorks[work.id]?.version === data.meta.version);
 
   const canvasRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const pinchRef = useRef<{ dist: number; startZoom: number } | null>(null);
 
   const totalPages = work?.pages.length ?? 0;
@@ -76,6 +104,12 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
     }
   }, [initialSeq]);
 
+  // Persist reading progress automatically
+  useEffect(() => {
+    if (!work) return;
+    saveReadingProgress(work.id, currentPage, selectedSeq ?? undefined);
+  }, [work?.id, currentPage, selectedSeq]);
+
   const pageGlyphs = useMemo(
     () => (allGlyphs ? allGlyphs.filter((g) => g.page === currentPage) : []),
     [allGlyphs, currentPage],
@@ -86,37 +120,97 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
     [pageGlyphs, selectedSeq],
   );
 
+  // Full-text variant-aware search across the entire work
+  const searchMatches = useMemo<InWorkMatch[]>(() => {
+    if (!allGlyphs) return [];
+    const qChars = splitChars(searchQuery.trim());
+    if (qChars.length === 0) return [];
+    const valid = allGlyphs.filter((g) => g.char.trim().length > 0);
+    const charSets = qChars.map((ch) => {
+      const { variants } = expandVariants(ch, data.variantMap, data.s2tMap, true);
+      return new Set(variants);
+    });
+
+    const matches: InWorkMatch[] = [];
+    const k = charSets.length;
+    for (let i = 0; i <= valid.length - k; i++) {
+      let ok = true;
+      for (let j = 0; j < k; j++) {
+        if (!charSets[j].has(valid[i + j].char)) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) {
+        const g = valid[i];
+        const ctxStart = Math.max(0, i - 2);
+        const ctxEnd = Math.min(valid.length, i + k + 3);
+        const snippet = valid
+          .slice(ctxStart, ctxEnd)
+          .map((x) => x.char)
+          .join('');
+        matches.push({ seq: g.seq, page: g.page, char: g.char, snippet });
+      }
+    }
+    return matches;
+  }, [allGlyphs, searchQuery, data.variantMap, data.s2tMap]);
+
+  useEffect(() => {
+    setActiveMatchIdx(0);
+  }, [searchQuery]);
+
   const inFav = Boolean(
     selectedGlyph && favorites.some((x) => x.work === workId && x.seq === selectedGlyph.seq),
   );
   const inPlan = Boolean(
     selectedGlyph && practice.some((x) => x.work === workId && x.seq === selectedGlyph.seq),
   );
+  const inBench = Boolean(
+    selectedGlyph && bench.some((x) => x.work === workId && x.seq === selectedGlyph.seq),
+  );
 
-  // Scroll canvas to top when changing page
+  // Scroll canvas to top when changing page WITHOUT a selected glyph; otherwise center on selected bbox
   useEffect(() => {
-    if (canvasRef.current) {
-      canvasRef.current.scrollTo({ top: 0, left: 0 });
+    const container = canvasRef.current;
+    if (!container) return;
+    if (selectedSeq === null) {
+      container.scrollTo({ top: 0, left: 0 });
+      return;
     }
-  }, [currentPage]);
+    const raf = window.requestAnimationFrame(() => {
+      const target = container.querySelector<HTMLElement>(`[data-seq="${selectedSeq}"]`);
+      if (target) {
+        target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [currentPage, selectedSeq, pageGlyphs.length]);
 
-  // Keyboard navigation: Left/Right for pages, Escape to close inspector
+  // Keyboard navigation: Left/Right for pages, Ctrl/Cmd+F for in-work search, Escape to close inspector
   useEffect(() => {
     if (!work || showReport) return;
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setShowSearchBar(true);
+        window.setTimeout(() => searchInputRef.current?.focus(), 20);
+        return;
+      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowLeft' && currentPage > 1) {
         goToPage(currentPage - 1);
       } else if (e.key === 'ArrowRight' && currentPage < totalPages) {
         goToPage(currentPage + 1);
-      } else if (e.key === 'Escape' && selectedSeq !== null) {
-        setSelectedSeq(null);
+      } else if (e.key === 'Escape') {
+        if (selectedSeq !== null) setSelectedSeq(null);
+        else if (showSearchBar) setShowSearchBar(false);
+        else if (showInfoBar) setShowInfoBar(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [work?.id, currentPage, totalPages, selectedSeq, showReport]);
+  }, [work?.id, currentPage, totalPages, selectedSeq, showReport, showSearchBar, showInfoBar]);
 
   if (!work || !pageInfo) {
     return (
@@ -132,10 +226,21 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
     );
   }
 
-  function goToPage(p: number) {
+  function goToPage(p: number, nextSeq: number | null = null) {
     const clamped = Math.max(1, Math.min(p, totalPages));
-    setSelectedSeq(null);
-    navigate({ name: 'work', workId: work!.id, page: clamped }, true);
+    setSelectedSeq(nextSeq);
+    navigate(
+      { name: 'work', workId: work!.id, page: clamped, seq: nextSeq ?? undefined },
+      true,
+    );
+  }
+
+  function jumpToMatch(idx: number) {
+    if (searchMatches.length === 0) return;
+    const norm = (idx + searchMatches.length) % searchMatches.length;
+    setActiveMatchIdx(norm);
+    const m = searchMatches[norm];
+    goToPage(m.page, m.seq);
   }
 
   function stepZoom(dir: -1 | 1) {
@@ -146,6 +251,13 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
       const prev = [...ZOOM_STEPS].reverse().find((z) => z < zoom - 0.01);
       setZoom(prev ?? MIN_ZOOM);
     }
+  }
+
+  function onWheel(e: WheelEvent) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    setZoom((prev) => Number(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, prev * factor)).toFixed(2)));
   }
 
   function onTouchStart(e: TouchEvent) {
@@ -249,6 +361,30 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
 
           <button
             type="button"
+            class={`reader-btn ${showSearchBar ? 'active' : ''}`}
+            onClick={() => {
+              setShowSearchBar((v) => {
+                const next = !v;
+                if (next) window.setTimeout(() => searchInputRef.current?.focus(), 20);
+                return next;
+              });
+            }}
+            title="帖內搜尋字句（Ctrl/Cmd+F）"
+          >
+            搜
+          </button>
+
+          <button
+            type="button"
+            class={`reader-btn ${showInfoBar ? 'active' : ''}`}
+            onClick={() => setShowInfoBar((v) => !v)}
+            title="版本與典藏來源資訊"
+          >
+            典藏
+          </button>
+
+          <button
+            type="button"
             class={`reader-btn ${isCached ? 'active' : ''}`}
             disabled={Boolean(cacheProgress)}
             onClick={handleCacheWork}
@@ -283,7 +419,7 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
             type="button"
             class="reader-btn reader-zoom-label"
             onClick={() => setZoom(1)}
-            title="重設縮放"
+            title="重設縮放（亦可用 Ctrl+滾輪／雙指縮放）"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -299,10 +435,113 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
         </div>
       </div>
 
+      {showSearchBar && (
+        <div class="reader-subbar" role="search" aria-label="帖內搜字">
+          <input
+            ref={searchInputRef}
+            type="search"
+            class="reader-search-input"
+            placeholder="輸入單字或詞句搜此帖（如：永和、道）"
+            value={searchQuery}
+            onInput={(e) => setSearchQuery((e.currentTarget as HTMLInputElement).value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchMatches.length > 0) {
+                e.preventDefault();
+                jumpToMatch(e.shiftKey ? activeMatchIdx - 1 : activeMatchIdx);
+              }
+            }}
+          />
+          {searchQuery.trim() && (
+            <>
+              <span class="reader-search-count">
+                {searchMatches.length > 0
+                  ? `${activeMatchIdx + 1} / ${searchMatches.length} 處`
+                  : '無相符'}
+              </span>
+              {searchMatches.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    class="reader-btn"
+                    onClick={() => jumpToMatch(activeMatchIdx - 1)}
+                    aria-label="上一處"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    class="reader-btn"
+                    onClick={() => jumpToMatch(activeMatchIdx + 1)}
+                    aria-label="下一處"
+                  >
+                    ›
+                  </button>
+                  <div class="reader-match-chips">
+                    {searchMatches.slice(0, 12).map((m, idx) => (
+                      <button
+                        key={m.seq}
+                        type="button"
+                        class={`chip ${idx === activeMatchIdx && selectedSeq === m.seq ? 'active' : ''}`}
+                        style={{ fontSize: '12px', padding: '2px 8px', flexShrink: 0 }}
+                        onClick={() => jumpToMatch(idx)}
+                      >
+                        p.{m.page}「{m.snippet}」
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            class="reader-btn"
+            onClick={() => setShowSearchBar(false)}
+            aria-label="關閉搜尋列"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {showInfoBar && (
+        <div class="reader-subbar reader-info-bar">
+          <div class="reader-info-text">
+            <strong>{work.title}</strong>
+            {work.year ? `（${work.year} 年）` : ''}・{work.edition}
+            {source && (
+              <>
+                {' '}
+                ｜ 授權：{source.holder ? `${source.holder}・` : ''}
+                {source.license}
+                {source.url && (
+                  <>
+                    {' '}
+                    ・{' '}
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">
+                      查看典藏原件 ↗
+                    </a>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            class="reader-btn"
+            onClick={() => setShowInfoBar(false)}
+            aria-label="關閉典藏資訊"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       <div class="reader-body">
         <div
           class="reader-canvas"
           ref={canvasRef}
+          onWheel={onWheel}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
@@ -334,6 +573,7 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                   <button
                     key={g.seq}
                     type="button"
+                    data-seq={g.seq}
                     class={`glyph-bbox ${!showBoxes && !isSelected ? 'no-outline' : ''} ${
                       g.hidden ? 'hidden-glyph' : ''
                     } ${isReported ? 'reported-glyph' : ''} ${isSelected ? 'selected' : ''}`}
@@ -424,6 +664,25 @@ export function ReaderView({ data, workId, page, initialSeq }: ReaderViewProps) 
                 >
                   {inPlan ? '✓ 練字' : '＋ 練字'}
                 </button>
+                {!selectedGlyph.hidden && (
+                  <button
+                    type="button"
+                    class={`chip ${inBench ? 'active' : ''}`}
+                    onClick={() => {
+                      const res = toggleInBench({
+                        char: selectedGlyph.char,
+                        work: work.id,
+                        seq: selectedGlyph.seq,
+                        page: selectedGlyph.page,
+                        script: selectedGlyph.script,
+                      });
+                      if (res === 'full') showToast(`比字台最多放 ${MAX_BENCH} 字`);
+                      else showToast(res === 'added' ? '已加入比字台' : '已從比字台移除');
+                    }}
+                  >
+                    {inBench ? '✓ 比對' : '⚖ 比對'}
+                  </button>
+                )}
                 {!selectedGlyph.hidden && (
                   <button
                     type="button"

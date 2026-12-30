@@ -49,6 +49,17 @@ export interface Work {
 
 export interface VariantsData {
   groups: string[][];
+  /** Directional 1-to-many Simplified -> Traditional expansions */
+  s2t?: Record<string, string[]>;
+}
+
+export interface SourceRecord {
+  work: string;
+  url: string;
+  license: string;
+  holder?: string;
+  edition?: string;
+  retrieved?: string;
 }
 
 export interface CharGlyphEntry {
@@ -89,11 +100,14 @@ export interface AppData {
   works: Work[];
   workMap: Map<string, Work>;
   variantMap: Map<string, string[]>;
+  s2tMap: Map<string, string[]>;
+  sourceMap: Map<string, SourceRecord>;
 }
 
 export interface CharSearchResult {
   query: string;
   variants: string[];
+  s2tVariants: string[];
   groups: Array<{
     script: ScriptCode;
     label: string;

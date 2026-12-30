@@ -1,7 +1,26 @@
 /**
- * Convert any glyph image (dark-background rubbing or aged-paper ink scroll)
- * into clean transparent black ink suitable for compositing onto white Xuan paper.
+ * Convert any glyph image (dark-background rubbing or aged-paper/silk ink scroll)
+ * into clean transparent ink suitable for compositing onto Xuan paper, dual-color
+ * overlay comparison, or faint tracing sheets.
  */
+
+export type InkTone = 'black' | 'red' | 'gold' | 'white' | 'trace-gray' | 'trace-red';
+
+const TONE_RGB: Record<InkTone, [number, number, number]> = {
+  black: [24, 21, 19],
+  red: [179, 58, 43],
+  gold: [212, 168, 56],
+  white: [244, 239, 230],
+  'trace-gray': [156, 150, 142],
+  'trace-red': [210, 128, 118],
+};
+
+export interface InkRenderOptions {
+  /** True when the source work is dark ink on paper/silk (墨跡 or white-paper print). */
+  isLightPaper?: boolean;
+  /** Output ink color tone (defaults to 'black'). */
+  tone?: InkTone;
+}
 
 const inkUrlCache = new Map<string, string>();
 const inkCanvasCache = new Map<string, HTMLCanvasElement>();
@@ -17,11 +36,19 @@ function median(arr: number[]): number {
   return s.length % 2 === 1 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+function buildCacheKey(cacheKey: string, opts?: InkRenderOptions): string {
+  const pol = opts?.isLightPaper === undefined ? 'auto' : opts.isLightPaper ? 'L' : 'D';
+  const tone = opts?.tone ?? 'black';
+  return `${cacheKey}|${pol}|${tone}`;
+}
+
 export function renderTransparentInkCanvas(
   img: HTMLImageElement,
   cacheKey: string,
+  opts?: InkRenderOptions,
 ): HTMLCanvasElement | null {
-  const cached = inkCanvasCache.get(cacheKey);
+  const fullKey = buildCacheKey(cacheKey, opts);
+  const cached = inkCanvasCache.get(fullKey);
   if (cached) return cached;
 
   const w = img.naturalWidth;
@@ -60,7 +87,9 @@ export function renderTransparentInkCanvas(
     borderLums.push(0.299 * d[r] + 0.587 * d[r + 1] + 0.114 * d[r + 2]);
   }
   const bgLum = median(borderLums);
-  const isLightPaper = bgLum >= 128;
+  // Honor work-level polarity so dark aged silk (bgLum ~105-124) is never inverted as a rubbing
+  const isLightPaper = opts?.isLightPaper ?? bgLum >= 128;
+  const [outR, outG, outB] = TONE_RGB[opts?.tone ?? 'black'];
 
   // Build luminance histogram to find adaptive ink/paper thresholds
   const hist = new Uint32Array(256);
@@ -70,7 +99,7 @@ export function renderTransparentInkCanvas(
     const r = d[p];
     const g = d[p + 1];
     const b = d[p + 2];
-    if (isLightPaper && r > 105 && r - g > 28 && r - b > 28) continue;
+    if (isLightPaper && r > 105 && r - g > 26 && r - b > 26) continue;
     const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
     hist[lum]++;
     validCount++;
@@ -87,60 +116,68 @@ export function renderTransparentInkCanvas(
   };
 
   if (isLightPaper) {
-    // Ink scroll / printed black-on-white: paper is bright, strokes are dark
-    const paperCut = Math.max(120, Math.min(bgLum - 8, percentile(0.75) - 6));
-    const inkFloor = Math.min(paperCut - 35, percentile(0.03) + 12);
-    const span = Math.max(32, paperCut - inkFloor);
+    // Ink scroll / aged silk / printed black-on-white: background is brighter than strokes
+    const p65 = percentile(0.65);
+    const p03 = percentile(0.03);
+    const dyn = Math.max(24, bgLum - p03);
+    const paperCut = Math.max(40, Math.min(bgLum - Math.max(10, dyn * 0.24), p65 - 4));
+    const inkFloor = Math.min(paperCut - 16, p03 + dyn * 0.12);
+    const span = Math.max(16, paperCut - inkFloor);
 
     for (let i = 0; i < total; i++) {
       const p = i * 4;
       const r = d[p];
       const g = d[p + 1];
       const b = d[p + 2];
-      // Suppress red collector seals so stray stamps don't clutter the white sheet
+      // Suppress red collector seals so stray stamps don't clutter the sheet
       if (r > 105 && r - g > 26 && r - b > 26) {
         d[p + 3] = 0;
         continue;
       }
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       const norm = clamp((paperCut - lum) / span, 0, 1);
-      const alpha = norm <= 0.04 ? 0 : Math.pow(norm, 1.15);
-      d[p] = 24;
-      d[p + 1] = 21;
-      d[p + 2] = 19;
+      const alpha = norm <= 0.06 ? 0 : Math.pow(norm, 1.2);
+      d[p] = outR;
+      d[p + 1] = outG;
+      d[p + 2] = outB;
       d[p + 3] = Math.round(alpha * 255);
     }
   } else {
-    // Dark stone rubbing: background is dark, strokes are bright
-    const bgCut = Math.min(145, Math.max(bgLum + 18, percentile(0.55) + 16));
-    const fgCeil = Math.max(bgCut + 35, percentile(0.97) - 8);
-    const span = Math.max(32, fgCeil - bgCut);
+    // Stone rubbing (dark or pale-grey stone): strokes are brighter than stone background
+    const bgCut = Math.min(190, Math.max(bgLum + 16, percentile(0.55) + 14));
+    const fgCeil = Math.max(bgCut + 28, percentile(0.97) - 6);
+    const span = Math.max(24, fgCeil - bgCut);
 
     for (let i = 0; i < total; i++) {
       const p = i * 4;
       const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
       const norm = clamp((lum - bgCut) / span, 0, 1);
-      const alpha = norm <= 0.04 ? 0 : Math.pow(norm, 1.15);
-      d[p] = 24;
-      d[p + 1] = 21;
-      d[p + 2] = 19;
+      const alpha = norm <= 0.05 ? 0 : Math.pow(norm, 1.15);
+      d[p] = outR;
+      d[p + 1] = outG;
+      d[p + 2] = outB;
       d[p + 3] = Math.round(alpha * 255);
     }
   }
 
   ctx.putImageData(imageData, 0, 0);
-  inkCanvasCache.set(cacheKey, canvas);
+  inkCanvasCache.set(fullKey, canvas);
   return canvas;
 }
 
-export function getTransparentInkUrl(img: HTMLImageElement, cacheKey: string): string | null {
-  const cached = inkUrlCache.get(cacheKey);
+export function getTransparentInkUrl(
+  img: HTMLImageElement,
+  cacheKey: string,
+  opts?: InkRenderOptions,
+): string | null {
+  const fullKey = buildCacheKey(cacheKey, opts);
+  const cached = inkUrlCache.get(fullKey);
   if (cached) return cached;
-  const canvas = renderTransparentInkCanvas(img, cacheKey);
+  const canvas = renderTransparentInkCanvas(img, cacheKey, opts);
   if (!canvas) return null;
   try {
     const url = canvas.toDataURL('image/png');
-    inkUrlCache.set(cacheKey, url);
+    inkUrlCache.set(fullKey, url);
     return url;
   } catch {
     return null;

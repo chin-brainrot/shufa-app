@@ -176,8 +176,8 @@ export async function removeWorkOffline(workId: string): Promise<void> {
   if (isCacheSupported()) {
     const imgCache = await caches.open(IMAGE_CACHE);
     const keys = await imgCache.keys();
-    const pagePrefix = `/data/works/${workId}/`;
-    const glyphPrefix = `/data/glyphs/${workId}/`;
+    const pagePrefix = `/works/${workId}/`;
+    const glyphPrefix = `/glyphs/${workId}/`;
     await Promise.all(
       keys
         .filter((req) => req.url.includes(pagePrefix) || req.url.includes(glyphPrefix))
@@ -188,7 +188,7 @@ export async function removeWorkOffline(workId: string): Promise<void> {
     const jsonKeys = await jsonCache.keys();
     await Promise.all(
       jsonKeys
-        .filter((req) => req.url.includes(`/data/works/${workId}/`))
+        .filter((req) => req.url.includes(`/works/${workId}/`))
         .map((req) => jsonCache.delete(req)),
     );
   }

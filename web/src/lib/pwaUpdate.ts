@@ -26,19 +26,16 @@ function notify() {
   for (const fn of listeners) fn();
 }
 
+let applyingUpdate = false;
+
 export function initPwaUpdate(): void {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
   try {
-    const hadController = Boolean(navigator.serviceWorker?.controller);
-    navigator.serviceWorker?.addEventListener('controllerchange', () => {
-      if (!hadController) return;
-      state.swNeedRefresh = true;
-      notify();
-    });
     updateSWFn = registerSW({
       immediate: true,
       onNeedRefresh() {
+        if (applyingUpdate) return;
         state.swNeedRefresh = true;
         notify();
       },
@@ -94,6 +91,7 @@ export async function checkForAppUpdate(currentDataVersion?: number): Promise<Up
 }
 
 export async function applyAppUpdate(): Promise<void> {
+  applyingUpdate = true;
   if (state.swNeedRefresh && updateSWFn) {
     try {
       await updateSWFn(true);

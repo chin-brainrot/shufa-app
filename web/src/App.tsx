@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { loadAppData } from './lib/data';
+import { dataUrl, loadAppData } from './lib/data';
 import { useOnlineStatus } from './lib/offline';
 import { useAppUpdate } from './lib/pwaUpdate';
 import { navigate, parseHash, type Route } from './lib/router';
@@ -10,12 +10,14 @@ import { ReaderView } from './components/ReaderView';
 import { PracticeView } from './components/PracticeView';
 import { MineView } from './components/MineView';
 import { CollectView } from './components/CollectView';
+import { CompareBenchBar, CompareBenchModal } from './components/CompareBenchModal';
 import { ScrollTopButton } from './components/ScrollTopButton';
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [data, setData] = useState<AppData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [benchOpen, setBenchOpen] = useState<boolean>(false);
   const online = useOnlineStatus();
   const update = useAppUpdate(data?.meta.version);
 
@@ -133,15 +135,20 @@ export function App() {
           workId={route.workId}
           seq={route.seq}
           src={route.src}
+          searchCharQuery={route.char}
+          searchAuthor={route.author}
           initialCompare={route.compare}
         />
       ) : route.name === 'work' ? (
-        <ReaderView
-          data={data}
-          workId={route.workId}
-          page={route.page}
-          initialSeq={route.seq}
-        />
+        <>
+          <ReaderView
+            data={data}
+            workId={route.workId}
+            page={route.page}
+            initialSeq={route.seq}
+          />
+          {benchOpen && <CompareBenchModal data={data} onClose={() => setBenchOpen(false)} />}
+        </>
       ) : (
         <>
           <main class="main">
@@ -158,8 +165,14 @@ export function App() {
               />
             )}
           </main>
+          <CompareBenchBar data={data} onOpen={() => setBenchOpen(true)} />
+          {benchOpen && <CompareBenchModal data={data} onClose={() => setBenchOpen(false)} />}
           <footer class="footer">
-            資料版本 v{data.meta.version}・更新於 {data.meta.updated}・圖片來源：公開典藏（詳見 sources.json）
+            資料版本 v{data.meta.version}・更新於 {data.meta.updated}・圖片來源：國立故宮博物院 Open Data（CC BY 4.0）與公有領域典藏（
+            <a href={dataUrl('sources.json', false)} target="_blank" rel="noopener noreferrer">
+              sources.json
+            </a>
+            ）
           </footer>
           <ScrollTopButton />
         </>
